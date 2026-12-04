@@ -58,9 +58,12 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Domain {
 
         GetShippingOrderItemsMeasurementUnits(ordersForShipping);
 
-        shipping.ShippingOrderItems = ordersForShipping;
-        shipping.OrdersTotal = ordersForShipping.Sum(x => x.OrderTotal);
-        shipping.Customer = ordersForShipping.First().SalesOrder.Beneficiary;
+        if (ordersForShipping.Count>0) {
+
+          shipping.ShippingOrderItems = ordersForShipping;
+          shipping.OrdersTotal = ordersForShipping.Sum(x => x.OrderTotal);
+          shipping.Customer = ordersForShipping.First().SalesOrder.Beneficiary;
+        }
       }
     }
 
