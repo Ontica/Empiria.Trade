@@ -107,7 +107,7 @@ namespace Empiria.Trade.Products.Adapters {
 
       FixedList<ProductEntry> _presentations = GetPresentationsByBaseProduct(baseProduct);
 
-      FixedList<InventoryStockEntry> productsStock = InventoryData.GetInventoryStockForProducts(baseProduct);
+      FixedList<InventoryStockEntry> productsStock = InventoryData.GetInventoryStockByBaseProduct(baseProduct);
 
       MergePresentationAndStockByLocation(_presentations, productsStock);
 
@@ -137,6 +137,7 @@ namespace Empiria.Trade.Products.Adapters {
         var locs = new List<Location>();
 
         foreach (var stockLocation in stockAndLocation) {
+
           locs.Add(stockLocation.Location);
         }
 

@@ -56,25 +56,34 @@ namespace Empiria.Trade.Core {
     }
 
 
-    static internal FixedList<InventoryOrder> GetInventoryOrdersByParent(int orderId) {
+    static internal FixedList<InventoryOrder> GetInventoryOrdersByParent(int orderId, string pickingOrderUID = "") {
+
+      var pickingFilter = "";
       
-      var sql = $"SELECT * FROM OMS_Orders WHERE Order_Status != 'X' AND Order_Parent_Id = {orderId}";
+      if (pickingOrderUID != string.Empty) {
+        var pickingOrder = InventoryOrder.Parse(pickingOrderUID);
+
+        pickingFilter = $"AND Order_Id = {pickingOrder.Id} ";
+      }
+
+      var sql = $"SELECT * FROM OMS_Orders WHERE Order_Status != 'X' AND Order_Parent_Id = {orderId} " +
+                $"{pickingFilter} ";
 
       var dataOperation = DataOperation.Parse(sql);
 
       return DataReader.GetFixedList<InventoryOrder>(dataOperation);
     }
 
-    
-    static internal FixedList<InventoryStockEntry> GetInventoryStockByProduct(
-                                        int productId, string warehouseBinClauses) {
+
+    static public FixedList<InventoryStockEntry> GetInventoryStockByProduct(
+                                        int productId, string warehouseBinClauses = "") {
 
       if (warehouseBinClauses != string.Empty) {
         warehouseBinClauses = $"AND Warehouse_Bin_Id NOT IN ({warehouseBinClauses})";
       }
 
       string sql = $"SELECT * FROM VW_Inventory_Stock " +
-                   $"WHERE Product_Id = {productId} " +
+                   $"WHERE Product_Id IN ({productId}) " +
                    $"{warehouseBinClauses} ";
 
       var dataOperation = DataOperation.Parse(sql);
@@ -106,7 +115,7 @@ namespace Empiria.Trade.Core {
     }
 
 
-    internal static FixedList<InventoryStockEntry> GetInventoryStockForProducts(ProductEntry baseProduct) {
+    internal static FixedList<InventoryStockEntry> GetInventoryStockByBaseProduct(ProductEntry baseProduct) {
 
       var filterByBaseProduct = $"Base_Product_Id IN ({baseProduct.Id}) AND " +
                                 $"Product_Id NOT IN ({baseProduct.Id})";
@@ -174,7 +183,7 @@ namespace Empiria.Trade.Core {
 
 
     static public void UpdateInventoryOrdersByParent(int parentId, EntityStatus status) {
-      
+
       var sql = $"UPDATE OMS_Orders " +
                 $"SET Order_Status = '{(char) status}' " +
                 $"WHERE Order_Parent_Id = {parentId}";

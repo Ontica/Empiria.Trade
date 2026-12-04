@@ -95,6 +95,13 @@ namespace Empiria.Trade.Core {
     }
 
 
+    public Location Warehouse {
+      get {
+        return InventoryBuilder.GetRootLocation(this.Location);
+      }
+    }
+
+
     public WarehouseBin WarehouseBin {
       get; set;
     }

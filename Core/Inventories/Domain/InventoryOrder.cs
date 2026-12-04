@@ -40,10 +40,10 @@ namespace Empiria.Trade.Core {
 
     static public new InventoryOrder Empty => ParseEmpty<InventoryOrder>();
 
-    static public FixedList<InventoryOrder> GetInventoryOrdersByParent(int orderId) {
+    static public FixedList<InventoryOrder> GetInventoryOrdersByParent(int orderId, string pickingOrderUID = "") {
       Assertion.Require(orderId, nameof(orderId));
 
-      return InventoryData.GetInventoryOrdersByParent(orderId);
+      return InventoryData.GetInventoryOrdersByParent(orderId, pickingOrderUID);
     }
 
     #endregion Constructors and parsers
