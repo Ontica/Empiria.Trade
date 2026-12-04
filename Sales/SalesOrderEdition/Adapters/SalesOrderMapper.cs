@@ -26,18 +26,36 @@ namespace Empiria.Trade.Sales.Adapters {
   static public class SalesOrderMapper {
 
     static public ISalesOrderDto Map(SalesOrder order) {
+
       var dto = new SalesOrderDto {
         OrderData = MapDataDto(order),
         Items = MapSalesOrderItems(order.SalesOrderItems),
         Authorization = MapAuthorizationDto(order),
         CustomerCredit = MapCustomerCredit(order),
-        Shipping = GetShipping(order.UID),
         Packing = GetPacking(order.UID),
+        Shipping = GetShipping(order.UID),// lista de shippings
+        Pickings = GetPickingsForOrder(order.UID),
         Actions = TransactionActionsMapper.Map(order.Actions),
       };
 
       return dto;
     }
+
+
+    static public ISalesOrderDto MapForPacking(SalesOrder order, string pickingOrderUID) {
+      var dto = new SalesOrderDto {
+        OrderData = MapDataDto(order),
+        Items = MapSalesOrderItems(order.SalesOrderItems),
+        CustomerCredit = MapCustomerCredit(order),
+        Authorization = MapAuthorizationDto(order),
+        Packing = GetPackingForOrder(order.UID, pickingOrderUID),
+        Shipping = GetShipping(order.UID),
+        Actions = TransactionActionsMapper.Map(order.Actions),
+      };
+
+      return dto;
+    }
+
 
     static public FixedList<ISalesOrderDto> Map(FixedList<SalesOrder> salesOrders) {
       List<ISalesOrderDto> salesOrderDtoList = new List<ISalesOrderDto>();
@@ -51,7 +69,7 @@ namespace Empiria.Trade.Sales.Adapters {
 
 
     static public string MapOrderStatus(string status, QueryType queryType = QueryType.Sales) {
-      
+
       switch (status) {
 
         case "Captured":
@@ -106,7 +124,7 @@ namespace Empiria.Trade.Sales.Adapters {
       var dto = new OrderDataDto {
         UID = order.UID == string.Empty ? order.OrderUID : order.UID,
         OrderNumber = order.OrderNo,
-        OrderTime = order.PostingTime >= new DateTime(2070,01,01) ? DateTime.Now : order.PostingTime,
+        OrderTime = order.PostingTime >= new DateTime(2070, 01, 01) ? DateTime.Now : order.PostingTime,
         Notes = order.Observations,
         Customer = MapCustomer(order.Customer),
         CustomerContact = CustomerConctacMapper.MapCustomerContact(order.CustomerContact),
@@ -167,6 +185,50 @@ namespace Empiria.Trade.Sales.Adapters {
     }
 
 
+    private static IShippingAndHandling GetPackingForOrder(string orderUID, string pickingOrderUID) {
+      if (orderUID == "") {
+        return new PackingDto();
+      }
+
+      var packingUseCase = PackagingUseCases.UseCaseInteractor();
+      return packingUseCase.GetPackagingForOrder(orderUID, pickingOrderUID);
+    }
+
+
+    static public FixedList<ISalesOrderDto> GetPickingsForOrder(string orderUID) {
+
+      if (orderUID == string.Empty) {
+        return new FixedList<ISalesOrderDto>();
+      }
+
+      var order = SalesOrder.Parse(orderUID);
+
+      var inventoryOrders = InventoryOrder.GetInventoryOrdersByParent(order.Id);
+
+      List<ISalesOrderDto> returnedPickings = new List<ISalesOrderDto>();
+
+      foreach (var inventoryOrder in inventoryOrders) {
+
+        var dto = new BaseSalesOrderPackingDto {
+          UID = order.OrderUID,
+          PickingUID = inventoryOrder.UID,
+          OrderUID = order.OrderUID,
+          OrderNumber = order.OrderNo,
+          PickingNumber = inventoryOrder.OrderNo,
+          //Weight = GetWeightTotalPackageByOrder(order),
+          //TotalPackages = GetTotalPackageByOrder(order),
+          OrderTime = order.PostingTime,
+          CustomerName = order.Beneficiary.Name,
+          SalesAgentName = order.Responsible.Name,
+          SupplierName = order.Provider.Name,
+          OrderTotal = order.OrderTotal,
+          StatusName = EnumExtensions.GetPackingStatusName(order.SalesOrderProcessStatus.ToString())
+        };
+        returnedPickings.Add(dto);
+      }
+      return returnedPickings.ToFixedList();
+    }
+
 
     private static CustomerCreditDto MapCustomerCredit(SalesOrder order) {
 
@@ -187,7 +249,7 @@ namespace Empiria.Trade.Sales.Adapters {
 
     static private FixedList<SalesOrderItemDto> MapSalesOrderItems(
                         FixedList<SalesOrderItem> salesOrderItems) {
-      
+
       List<SalesOrderItemDto> salesOrderItemsList = new List<SalesOrderItemDto>();
 
       foreach (var saleOrderItem in salesOrderItems) {

@@ -16,7 +16,7 @@ using Empiria.Trade.Core;
 // <summary>Output DTO used to return serach orders info. </summary>
 namespace Empiria.Trade.Sales.Adapters {
 
- public enum DataTableTagType {
+  public enum DataTableTagType {
     none,
     info,
     success,
@@ -25,7 +25,7 @@ namespace Empiria.Trade.Sales.Adapters {
   }
 
   public class SearchSalesOrderDto {
-        
+
     public SearchOrderFields Query {
       get; internal set;
     }
@@ -34,9 +34,9 @@ namespace Empiria.Trade.Sales.Adapters {
       get; internal set;
     }
 
-   public FixedList<ISalesOrderDto> Entries {
+    public FixedList<ISalesOrderDto> Entries {
       get; internal set;
-   }
+    }
 
   } // class SearchSalesOrderDto
 
@@ -109,6 +109,18 @@ namespace Empiria.Trade.Sales.Adapters {
 
   /// Output DTO used to return base packing orders.
   public class BaseSalesOrderPackingDto : BaseSalesOrderDto {
+
+    public string PickingUID {
+      get; internal set;
+    }
+
+    public string OrderUID {
+      get; internal set;
+    }
+
+    public string PickingNumber {
+      get; internal set;
+    }
 
     public decimal Weight {
       get; internal set;

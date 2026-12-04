@@ -41,11 +41,23 @@ namespace Empiria.Trade.Sales.Adapters {
 
     public ShippingEntryDto Shipping {
       get; internal set;
-    }
+    } = new ShippingEntryDto();
+
 
     public IShippingAndHandling Packing {
       get; internal set;
     }
+
+
+    public FixedList<ShippingEntryDto> Shippings {
+      get; internal set;
+    } = new FixedList<ShippingEntryDto>();
+
+
+    public FixedList<ISalesOrderDto> Pickings {
+      get; internal set;
+    } = new FixedList<ISalesOrderDto>();
+
 
     public TransactionActionsDto Actions {
       get; internal set;
@@ -108,7 +120,7 @@ namespace Empiria.Trade.Sales.Adapters {
     public ShippingMethods ShippingMethod {
       get; internal set;
     }
-    
+
     public NamedEntityDto ParcelSupplier {
       get; internal set;
     }
@@ -132,7 +144,7 @@ namespace Empiria.Trade.Sales.Adapters {
     public decimal OrderTotal {
       get; internal set;
     }
-    
+
   } // class Data
 
   public class AuthorizationDto {

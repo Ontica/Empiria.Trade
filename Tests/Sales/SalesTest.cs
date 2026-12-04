@@ -47,7 +47,19 @@ namespace Empiria.Trade.Tests.Sales {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
 
-      var sut = salesOrderUseCase.GetSalesOrder("6b800588-eb07-4610-9179-f454237f4d38", QueryType.Sales);
+      var sut = salesOrderUseCase.GetSalesOrder("c3ddd018-f379-4ddc-af7b-7b53b95aaf3a", QueryType.SalesPacking);
+
+      Assert.NotNull(sut);
+    }
+
+
+    [Fact]
+    public void GetSalesOrderForPacking() {
+
+      var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
+
+      var sut = salesOrderUseCase.GetSalesOrderForPacking("c3ddd018-f379-4ddc-af7b-7b53b95aaf3a",
+                                                          "400f7849-400c-43ef-b89f-14116b6107c2");
 
       Assert.NotNull(sut);
     }
@@ -109,7 +121,7 @@ namespace Empiria.Trade.Tests.Sales {
 
 
     [Fact]
-    public void ShouldGetOrderTest() {
+    public void SearchSalesOrderTest() {
 
       var fields = new SearchOrderFields {
         CustomerUID = "",
@@ -126,6 +138,27 @@ namespace Empiria.Trade.Tests.Sales {
       SearchSalesOrderDto salesOrders = usecases.SearchSalesOrders(fields);
 
       Assert.NotNull(salesOrders);
+    }
+
+
+    [Fact]
+    public void SearchPickingsForSalesOrderTest() {
+
+      var fields = new SearchOrderFields {
+        CustomerUID = "",
+        QueryType = QueryType.SalesPacking,
+        //Keywords = "",
+        //FromDate = new DateTime(2026,9,5),
+        //ToDate = new DateTime(2026, 9, 11),
+        //Status = OrderStatus.Shipping,
+        //ShippingMethod = ShippingMethods.RutaLocal
+      };
+
+      var usecases = SalesOrderUseCases.UseCaseInteractor();
+
+      FixedList<ISalesOrderDto> sut = usecases.SearchPickingOrders(fields);
+
+      Assert.NotNull(sut);
     }
 
 
@@ -150,6 +183,7 @@ namespace Empiria.Trade.Tests.Sales {
 
     }
 
+
     [Fact]
     public void ShouldGetVendorPrices() {
       var prices = CustomerPrices.GetVendorPrices(100);
@@ -157,12 +191,14 @@ namespace Empiria.Trade.Tests.Sales {
       Assert.NotNull(prices);
     }
 
+
     [Fact]
     public void ShouldGetOrderStatusList() {
       var orderStatusList = Enum.GetNames(typeof(OrderStatus)).ToList();
 
       Assert.NotNull(orderStatusList);
     }
+
 
     [Fact]
     public void ShouldDeliverSalesOrder() {
@@ -199,11 +235,12 @@ namespace Empiria.Trade.Tests.Sales {
       Assert.NotNull(x);
     }
 
+
     [Fact]
     public void ShouldApplyCreditInOrder() {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
-      var sut = salesOrderUseCase.ApplySalesOrder("2a67cf50-f185-488d-a6b7-8620ad4f35e0");
+      var sut = salesOrderUseCase.ApplySalesOrder("c3ddd018-f379-4ddc-af7b-7b53b95aaf3a");
 
       Assert.NotNull(sut);
     }
@@ -223,16 +260,16 @@ namespace Empiria.Trade.Tests.Sales {
     private SalesOrderFields GetSalesOrderFields() {
 
       return new SalesOrderFields {
-        UID = "c3ddd018-f379-4ddc-af7b-7b53b95aaf3a",
-        CustomerUID = "5fb372d5-40fc-4f5a-a1da-fbc066f0f51f",
-        CustomerContactUID = "f5d3a5a0-8d87-4be4-b6c9-99784b7b49ec",
-        CustomerAddressUID = "53746829-9f2c-4ae6-ac44-1b2983032bd1",
+        UID = "",
+        CustomerUID = "c74f0f44-39a4-4f8b-8e0a-7853909648b7",
+        CustomerContactUID = "5dc570bd-8653-4ade-a869-0540fc391f49",
+        CustomerAddressUID = "4886782b-fefa-48fd-8cf0-e4412dd94753",
         SalesAgentUID = "7dc0b0bb-cac3-469e-8da9-309efda127ef",
-        SupplierUID = "4d462287-9cee-400d-bd63-e2f31b171315",
+        SupplierUID = "70eb425e-0a72-44cf-ab16-47d385dc92c8",
         PaymentConditions = "Credito",
-        OrderNumber = "P-UJVFTJNRCO",
+        OrderNumber = "P-LUAHG9G1FF",
         ShippingMethod = ShippingMethods.Paqueteria,
-        ParcelSupplierUID = "4ca3efd0-5397-4291-bc37-5d61b4bdfd64",
+        ParcelSupplierUID = "4ca3efd0-5397-4291-bc37-5d61b4bdfd64", //"4ca3efd0-5397-4291-bc37-5d61b4bdfd64",
         //OrderTime = DateTime.Now,
         Status = OrderStatus.Captured,
         Notes = "CREDITO - PAQUETERIA",
@@ -246,29 +283,29 @@ namespace Empiria.Trade.Tests.Sales {
       List<SalesOrderItemsFields> itemsFields = new List<SalesOrderItemsFields>();
 
       var fields = new SalesOrderItemsFields {
-        //OrderItemUID = "",
+        OrderItemUID = "f0df9117-7730-420a-9b07-a32caf089bb5",
         VendorProductUID = "ccd76530-88aa-4498-91ea-106aadc93acd",
-        Quantity = 40,
-        UnitPrice = 24.4723m,
+        Quantity = 1,
+        UnitPrice = 19.91237m,
         //DiscountPolicy = "",
         //Discount1 = 10,
         //Discount2 = 10,
-        //Subtotal = 4.7217m,
+        //Subtotal = 105.15585m,
         Notes = "N/A"
       };
 
       itemsFields.Add(fields);
 
       //var fields2 = new SalesOrderItemsFields {
-      //  OrderItemUID = "0c9c4c0d-c73d-469e-8e15-f8568b13ae15",
-      //  VendorProductUID = "43a90f2f-9126-4137-a115-8160d820cd97",
-      //  Quantity = 4,
-      //  UnitPrice = 14.77064m,
-      //  DiscountPolicy = "",
-      //  //Discount = 0,
-      //  Discount2 = 12,
-      //  Subtotal = 51.9926528m,
-      //  Notes = "NOTAS DE PRODUCTO 2"
+      ////  OrderItemUID = "0c9c4c0d-c73d-469e-8e15-f8568b13ae15",
+      ////  VendorProductUID = "43a90f2f-9126-4137-a115-8160d820cd97",
+      //  Quantity = 1m,
+      //  UnitPrice = 7.01039m,
+      ////  DiscountPolicy = "",
+      ////  //Discount = 0,
+      ////  Discount2 = 12,
+      ////  Subtotal = 51.9926528m,
+      ////  Notes = "NOTAS DE PRODUCTO 2"
       //};
       //itemsFields.Add(fields2);
 

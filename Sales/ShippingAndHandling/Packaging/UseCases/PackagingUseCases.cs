@@ -7,6 +7,7 @@
 *  Summary  : Use cases used to build packaging orders.                                                      *
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
+using System.Collections.Generic;
 using Empiria.Services;
 using Empiria.Trade.Core;
 using Empiria.Trade.Core.Catalogues;
@@ -86,9 +87,9 @@ namespace Empiria.Trade.Packaging.UseCases {
     }
 
 
-    public PackingDto GetPackagingForOrder(string orderUid) {
+    public PackingDto GetPackagingForOrder(string orderUid, string pickingOrderUID = "") {
 
-      return GetPackaging(orderUid);
+      return GetPackaging(orderUid, pickingOrderUID);
     }
 
 
@@ -159,10 +160,10 @@ namespace Empiria.Trade.Packaging.UseCases {
     #region Private methods
 
 
-    private PackingDto GetPackaging(string orderUid) {
+    private PackingDto GetPackaging(string orderUid, string pickingOrderUID = "") {
 
       var builder = new PackagingBuilder();
-      var packaging = builder.GetPackagingEntriesWithItemsByOrder(orderUid);
+      var packaging = builder.GetPackagingEntriesWithItemsByOrder(orderUid, pickingOrderUID);
       
       return PackagingMapper.MapPackingDto(packaging);
     }

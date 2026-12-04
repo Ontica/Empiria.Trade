@@ -9,10 +9,10 @@
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 using System;
 using System.Web.Http;
-using Empiria.WebApi;
-
-using Empiria.Trade.Packaging.UseCases;
 using Empiria.Trade.Core;
+using Empiria.Trade.Packaging.UseCases;
+
+using Empiria.WebApi;
 //using Empiria.Trade.Shipping.UseCases;
 
 namespace Empiria.Trade.WebApi.ShippingAndHandling {
@@ -22,7 +22,6 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
 
 
     #region Web Apis
-
 
     [HttpGet]
     [Route("v4/trade/sales/packing/package-types")]
@@ -145,7 +144,6 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
         return new SingleObjectModel(this.Request, packingOrderItemFields);
       }
     }
-
 
     #endregion Web Apis
 

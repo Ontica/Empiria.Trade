@@ -199,7 +199,7 @@ namespace Empiria.Trade.Core {
     }
 
     private bool ValidateShowPickingEditor(QueryType queryType) {
-      return queryType == QueryType.SalesPacking;
+      return true;//queryType == QueryType.SalesPacking;
     }
 
     private bool ValidateShowPackingEditor(QueryType queryType) {

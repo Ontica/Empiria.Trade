@@ -34,7 +34,6 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new SingleObjectModel(this.Request, orderDto);
       }
-            
     }
 
 
@@ -52,7 +51,7 @@ namespace Empiria.Trade.Sales.WebApi {
       }
     }
 
-    
+
     [HttpDelete]
     [Route("v4/trade/sales/orders/{orderUID:guid}/cancel")]
     public SingleObjectModel CancelSalesOrder([FromUri] string orderUID) {
@@ -64,9 +63,9 @@ namespace Empiria.Trade.Sales.WebApi {
         ISalesOrderDto orderDto = usecases.SetSalesOrderToCanceled(orderUID);
 
         return new SingleObjectModel(this.Request, orderDto);
-        }
-        
+      }
     }
+
 
     [HttpPost]
     [Route("v4/trade/sales/orders/{orderUID:guid}/apply")]
@@ -80,8 +79,8 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new SingleObjectModel(this.Request, orderDto);
       }
-
     }
+
 
     [HttpPut]
     [Route("v4/trade/sales/orders/{orderUID:guid}")]
@@ -95,14 +94,14 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new SingleObjectModel(this.Request, orderDto);
       }
-      
     }
+
 
     [HttpGet]
     [Route("v4/trade/sales/orders/{orderUID:guid}/{queryType}")]
     public SingleObjectModel GetSalesOrder([FromUri] string orderUID, [FromUri] QueryType queryType) {
 
-       base.RequireResource(orderUID, "orderUID");
+      base.RequireResource(orderUID, "orderUID");
 
       using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
 
@@ -110,9 +109,22 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new SingleObjectModel(this.Request, orderDto);
       }
-
     }
 
+
+    [HttpGet]
+    [Route("v4/trade/sales/orders/{orderUID:guid}/{pickingOrderUID:guid}")]
+    public SingleObjectModel GetSalesOrderForPacking([FromUri] string orderUID, [FromUri] string pickingOrderUID) {
+
+      base.RequireResource(orderUID, "orderUID");
+
+      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+
+        ISalesOrderDto orderDto = usecases.GetSalesOrderForPacking(orderUID, pickingOrderUID);
+
+        return new SingleObjectModel(this.Request, orderDto);
+      }
+    }
 
 
     [HttpPost]
@@ -123,12 +135,42 @@ namespace Empiria.Trade.Sales.WebApi {
       using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
 
         SearchSalesOrderDto salesOrders = usecases.SearchSalesOrders(fields);
+
         return new SingleObjectModel(base.Request, salesOrders);
-
-
-      } // using 
-
+      }
     }
+
+
+    [HttpPost]
+    [Route("v4/trade/orders/picking/search")]
+    public CollectionModel GetPickingOrders([FromBody] SearchOrderFields fields) {
+
+      base.RequireBody(fields);
+      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+
+        FixedList<ISalesOrderDto> salesOrders = usecases.SearchPickingOrders(fields);
+
+        return new CollectionModel(base.Request, salesOrders);
+      }
+    }
+
+
+    [HttpGet]
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}")]
+    public SingleObjectModel GetPickingsForSalesOrder([FromUri] string pickingUID) {
+
+      Assertion.EnsureFailed("Funcionalidad en proceso de desarrollo");
+
+      base.RequireResource(pickingUID, "orderUID");
+
+      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+
+        ISalesOrderDto orderDto = usecases.GetSalesOrder(pickingUID, QueryType.SalesPacking);
+
+        return new SingleObjectModel(this.Request, orderDto);
+      }
+    }
+
 
     [HttpGet]
     [Route("v4/trade/sales/orders/customers/{customerUID:guid}")]
@@ -142,8 +184,8 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new CollectionModel(this.Request, ordersDto);
       }
-
     }
+
 
     [HttpGet]
     [Route("v4/trade/sales/orders/search-for-shipping")]
@@ -162,8 +204,7 @@ namespace Empiria.Trade.Sales.WebApi {
         var salesOrders = usecases.GetSalesOrdersForShipping(fields);
 
         return new SingleObjectModel(base.Request, salesOrders);
-      } // using 
-
+      }
     }
 
     [HttpGet]
@@ -175,8 +216,8 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new CollectionModel(base.Request, orderStatusList);
       }
-
     }
+
 
     [HttpGet]
     [Route("v4/trade/sales/orders/status/authorizations")]
@@ -189,17 +230,19 @@ namespace Empiria.Trade.Sales.WebApi {
       }
     }
 
+
     [HttpGet]
     [Route("v4/trade/sales/orders/status/packing")]
     public CollectionModel GetOrderPackingStatus() {
 
       using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
-        
+
         FixedList<NamedEntityDto> orderAutorizationStatusList = usecases.GetPackingStatusList();
 
         return new CollectionModel(base.Request, orderAutorizationStatusList);
       }
     }
+
 
     [HttpPost]
     [Route("v4/trade/sales/orders/{orderUID:guid}/authorize")]
@@ -212,13 +255,13 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new SingleObjectModel(this.Request, orderDto);
       }
-
     }
+
 
     [HttpPost]
     [Route("v4/trade/sales/orders/{orderUID:guid}/supply")]
     public SingleObjectModel SupplySalesOrder([FromUri] string orderUID) {
-      
+
       base.RequireResource(orderUID, "orderUID");
 
       using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
@@ -226,22 +269,22 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new SingleObjectModel(this.Request, orderDto);
       }
-
     }
+
 
     [HttpPost]
     [Route("v4/trade/sales/orders/{orderUID:guid}/delivery")]
     public SingleObjectModel DeliverySalesOrder([FromUri] string orderUID) {
-      
+
       base.RequireResource(orderUID, "orderUID");
 
-     using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
         ISalesOrderDto orderDto = usecases.DeliverySalesOrderWithMap(orderUID);
 
         return new SingleObjectModel(this.Request, orderDto);
-     }
-
+      }
     }
+
 
     [HttpPost]
     [Route("v4/trade/sales/orders/{orderUID:guid}/deauthorize")]
@@ -254,7 +297,6 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new SingleObjectModel(this.Request, orderDto);
       }
-
     }
 
   } // class SalesOrderController

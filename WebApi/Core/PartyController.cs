@@ -77,7 +77,7 @@ namespace Empiria.Trade.WebApi.Core {
     public CollectionModel GetInternalSupppliers() {
 
       FixedList<Party> providers = Party.GetPartiesInRole("internal-supplier")
-                                        .FindAll(x => x.Name != string.Empty);
+                                        .FindAll(x => x.Name != string.Empty && x.Id != -100);
 
       return new CollectionModel(Request, providers.MapToNamedEntityList());
     }

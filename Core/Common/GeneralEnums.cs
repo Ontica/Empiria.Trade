@@ -221,6 +221,22 @@ namespace Empiria.Trade.Core {
       }
     }
 
+
+    static public string GetPackingStatusName(string status) {
+      switch (status) {
+        case "Packing":
+        case "ToSupply":
+        case "Authorized":
+          return "Por surtir";
+
+        case "InProgress":
+          return "En proceso";
+
+        default:
+          return "Surtido";
+      }
+    }
+
   }
 
 } // namespace Empiria.Trade.Core

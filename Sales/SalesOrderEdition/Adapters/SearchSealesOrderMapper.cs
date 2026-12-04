@@ -19,6 +19,7 @@ using Empiria.Trade.Sales.ShippingAndHandling;
 using Empiria.Trade.Financial.UseCases;
 using Empiria.Trade.Core;
 using Empiria.Trade.Packaging.UseCases;
+using System.Linq;
 
 namespace Empiria.Trade.Sales.Adapters {
 
@@ -33,6 +34,19 @@ namespace Empiria.Trade.Sales.Adapters {
         Columns = DataColumns(query),
         Entries = MapEntries(query, salesOrders)
       };
+    }
+
+
+    static internal FixedList<ISalesOrderDto> MapPickingDescriptors(FixedList<SalesOrder> salesOrders) {
+
+      List<ISalesOrderDto> returnedPickings = new List<ISalesOrderDto>();
+      foreach (var order in salesOrders) {
+
+        FixedList<ISalesOrderDto> pickings = SalesOrderMapper.GetPickingsForOrder(order.OrderUID);
+        returnedPickings.AddRange(pickings);
+      }
+
+      return new FixedList<ISalesOrderDto>(returnedPickings);
     }
 
     #endregion Public methods
@@ -104,6 +118,7 @@ namespace Empiria.Trade.Sales.Adapters {
         case QueryType.SalesPacking: {
 
           return MapBaseSalesOrderPackingList(salesOrders);
+          //return MapBaseSalesOrderPackingListV2(salesOrders);
         }
 
         default: {
@@ -158,6 +173,19 @@ namespace Empiria.Trade.Sales.Adapters {
       return salesOrderDtoList.ToFixedList();
     }
 
+
+    static public FixedList<ISalesOrderDto> MapBaseSalesOrderPackingListV2(FixedList<SalesOrder> salesOrders) {
+      List<ISalesOrderDto> salesOrderDtoList = new List<ISalesOrderDto>();
+
+      foreach (var salesOrder in salesOrders) {
+
+        salesOrderDtoList.Add(MapBaseSalesOrderPacking(salesOrder));
+
+        var inventoryOrders = InventoryOrder.GetInventoryOrdersByParent(salesOrder.Id);
+      }
+
+      return salesOrderDtoList.ToFixedList();
+    }
 
 
     private static ISalesOrderDto MapBaseSalesOrderShipmentStatus(SalesOrder order) {
@@ -228,7 +256,7 @@ namespace Empiria.Trade.Sales.Adapters {
         //Weight = GetWeightTotalPackageByOrder(order),
         //TotalPackages = GetTotalPackageByOrder(order),
         Status = EnumExtensions.GetOrderStatusEnum(order.SalesOrderProcessStatus),
-        StatusName = MapOrderPackingStatus(order.SalesOrderProcessStatus.ToString())
+        StatusName = EnumExtensions.GetPackingStatusName(order.SalesOrderProcessStatus.ToString())
       };
 
       return dto;
@@ -246,22 +274,7 @@ namespace Empiria.Trade.Sales.Adapters {
 
     }
 
-    static private string MapOrderPackingStatus(string status) {
-      switch (status) {
-        case "Packing":
-        case "ToSupply":
-        case "Authorized":
-          return "Por surtir";
-
-        case "InProgress":
-          return "En proceso";
-
-        default:
-          return "Surtido";
-      }
-
-    }
-
+    
     static private DataTableTagType GetShippingStatusTagType(string shippingStatus) {
       switch (shippingStatus) {
         case "Pendiente":

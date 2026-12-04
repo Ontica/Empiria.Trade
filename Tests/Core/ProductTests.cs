@@ -63,25 +63,27 @@ namespace Empiria.Trade.Tests.Core {
       var items = new List<SalesOrderItemsFields>();
 
       var item = new SalesOrderItemsFields {
-        Quantity = 5000,
-        Subtotal = 2156.15m,
-        UnitPrice = 0.43123m,
-        VendorProductUID = "4fc7db76-f004-4280-9ad7-b42b4a8e6924"
+        OrderItemUID = "f0df9117-7730-420a-9b07-a32caf089bb5",
+        Quantity = 15,
+        Subtotal = 105.15585m,
+        UnitPrice = 7.01039m,
+        VendorProductUID = "ac849175-60f6-4ebc-8ccf-886f064123d2"
       };
 
       items.Add(item);
 
       ProductOrderQuery query = new ProductOrderQuery {
-        Keywords = "TG5G14X1",
+        Keywords = "TMG12X412-10",
         OnStock = true,
         Order = {
-          CustomerUID = "c74f0f44-39a4-4f8b-8e0a-7853909648b7",
-          CustomerAddressUID = "asas1212-caa4-460e-95cd-de7e11122233",
-          CustomerContactUID = "68449009-0f03-401b-a3af-dd2b97724bf2",
+          UID = "e4b9856d-fbe4-4c32-a93f-2e1b808909ba",
+          CustomerUID = "5fb372d5-40fc-4f5a-a1da-fbc066f0f51f",
+          CustomerAddressUID = "53746829-9f2c-4ae6-ac44-1b2983032bd1",
+          CustomerContactUID = "f5d3a5a0-8d87-4be4-b6c9-99784b7b49ec",
           //PaymentConditions = "Credito",
-          SalesAgentUID = "9f63cc87-f7e9-4664-81fe-d176c06e81ec",
-          OrderNumber = "P-2XKOROX2UK",
-          ShippingMethod = ShippingMethods.RutaLocal,
+          SalesAgentUID = "7dc0b0bb-cac3-469e-8da9-309efda127ef",
+          OrderNumber = "P-LUAHG9G1FF",
+          ShippingMethod = ShippingMethods.Paqueteria,
           SupplierUID = "4d462287-9cee-400d-bd63-e2f31b171315",
           //OrderTime = new System.DateTime(2026, 08, 12),
           Status = OrderStatus.Captured,
@@ -101,7 +103,7 @@ namespace Empiria.Trade.Tests.Core {
 
       var usecase = ProductUseCases.UseCaseInteractor();
       ProductQuery query = new ProductQuery {
-        Keywords = "TMG12X112-50", //TG5G516X3 TCC12X1
+        Keywords = "TMG12X412-10", //TG5G516X3 TCC12X1
         OnStock = true
       };
 

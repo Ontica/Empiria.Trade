@@ -35,11 +35,11 @@ namespace Empiria.Trade.Core
 
     #region Public methods
 
-    public PackingEntry GetPackagingEntriesWithItemsByOrder(string orderUID) {
+    public PackingEntry GetPackagingEntriesWithItemsByOrder(string orderUID, string pickingOrderUID = "") {
 
       FixedList<PackagingEntry> packagingEntries = PackagingData.GetPackagingEntriesByOrder(orderUID);
 
-      return MergePackagesIntoPackingEntry(orderUID, packagingEntries);
+      return MergePackagesIntoPackingEntry(orderUID, packagingEntries, pickingOrderUID);
     }
 
 
@@ -102,7 +102,8 @@ namespace Empiria.Trade.Core
 
 
     private PackingEntry MergePackagesIntoPackingEntry(string orderUID,
-                                FixedList<PackagingEntry> packagingEntries) {
+                                FixedList<PackagingEntry> packagingEntries,
+                                string pickingOrderUID = "") {
 
       var helper = new PackingHelper();
 
@@ -113,7 +114,7 @@ namespace Empiria.Trade.Core
       FixedList<MissingItem> missingItems = helper.GetMissingItems(
         orderUID, packagesForItems);
 
-      PickingData pickingData = GetPickingData(orderUID);
+      PickingData pickingData = GetPickingData(orderUID, pickingOrderUID);
 
       var packingEntry = new PackingEntry();
 
@@ -126,18 +127,18 @@ namespace Empiria.Trade.Core
     }
 
 
-    private PickingData GetPickingData(string orderUID) {
+    private PickingData GetPickingData(string orderUID, string pickingOrderUID = "") {
 
       SalesOrder order = SalesOrder.Parse(orderUID);
       //ACTUALMENTE EXISTE SOLO UNA ORDEN DE INVENTARIO PARA PICKING
       //TODO V2 CARGAR ARRAY DE ORDENES DE INVENTARIO PARA PICKING
 
-      var inventoryOrders = InventoryOrder.GetInventoryOrdersByParent(order.Id);
+      var inventoryOrders = InventoryOrder.GetInventoryOrdersByParent(order.Id, pickingOrderUID);
 
       if (inventoryOrders.Count == 0) {
         return new PickingData();
       }
-
+      //TODO CARGAR ORDENES DE INVENTARIO POR ORDEN DE VENTA
       return new PickingData {
         OrderUID = inventoryOrders.FirstOrDefault().UID,
         InventoryOrderTypeId = inventoryOrders.FirstOrDefault().InventoryType.Id,

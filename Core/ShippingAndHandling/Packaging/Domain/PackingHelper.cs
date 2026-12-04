@@ -179,7 +179,7 @@ namespace Empiria.Trade.Core {
                                                                             inventoryStock.InventoryUnit);
         
         var warehouseRoot = InventoryBuilder.GetRootLocation(inventoryStock.Location);
-        var warehouseName = warehouseRoot.Id == -1 ? "ALMACEN VW" : $"ALMACEN {warehouseRoot.ShortName}";
+        var warehouseName = warehouseRoot.Id == -1 ? "VW" : $"{warehouseRoot.ShortName}";
         var locationName = inventoryStock.Location.Name == "-1" ? "LOC. VIRTUAL" : inventoryStock.Location.Name;
 
         WarehouseBinForPacking warehouseBin = new WarehouseBinForPacking {
