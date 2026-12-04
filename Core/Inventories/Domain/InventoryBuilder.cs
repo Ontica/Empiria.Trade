@@ -8,7 +8,11 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Empiria.Locations;
+using Empiria.Orders;
+using Empiria.Trade.Core.Catalogues;
 using Empiria.Trade.Products;
 
 namespace Empiria.Trade.Core {
@@ -38,6 +42,45 @@ namespace Empiria.Trade.Core {
     }
 
 
+    static public FixedList<InventoryStockEntry> GetInventoryStockForItems(FixedList<SalesOrderItem> items) {
+
+      List<InventoryStockEntry> inventoryStock = new List<InventoryStockEntry>();
+
+      foreach (var item in items) {
+
+        var stockByItem = InventoryData.GetInventoryStockByProduct(item.ProductEntry.Id);
+
+        inventoryStock.AddRange(stockByItem);
+      }
+
+      return inventoryStock.ToFixedList();
+    }
+
+
+    static public FixedList<InventoryStockTotals> GetTotalStockByWarehouse(
+                                                  FixedList<InventoryStockEntry> inventoryStock) {
+      //TODO VALIDAR SI SE VA A NECESITAR InventoryStockEntry
+      var groupByUnitType = inventoryStock.GroupBy(x => x.InventoryUnit);
+
+      List<InventoryStockTotals> stockTotals = new List<InventoryStockTotals>();
+
+      foreach (var groupUnit in groupByUnitType) {
+
+        var itemsByGroup = inventoryStock.FindAll(x => x.InventoryUnit.Id == groupUnit.Key.Id);
+
+        InventoryStockTotals stockByGroup = new InventoryStockTotals {
+          InventoryUnit = groupUnit.Key,
+          Warehouse = GetRootLocation(itemsByGroup.FirstOrDefault().Location),
+          InventoryStock = itemsByGroup
+        };
+
+        stockTotals.Add(stockByGroup);
+      }
+
+      return stockTotals.ToFixedList();
+    }
+
+
     static public decimal GetItemExistence(int productId) {
 
       FixedList<InventoryStockEntry> inventoryStock = GetInventoryStockByProduct(productId, "");
@@ -60,8 +103,64 @@ namespace Empiria.Trade.Core {
     }
 
 
+    static public void GenerateInventoryOrdersForSale(SalesOrder order,
+                                                      FixedList<SalesOrderItem> items,
+                                                      FixedList<InventoryStockEntry> inventoryStocks) {
+
+      DeleteInventoryOrdersBySalesOrder(order);
+
+      var groupByWarehouse = inventoryStocks.GroupBy(x => x.Warehouse);
+
+      foreach (var warehouse in groupByWarehouse) {
+
+        var warehouseStock = inventoryStocks.FindAll(x => x.Warehouse == warehouse.Key && x.Stock > 0);
+
+        if (warehouseStock.Count > 0) {
+          GenerateInventoryOrderForSaleV2(order, warehouse.Key);
+        }
+      }
+    }
+
+
+    static public void GenerateInventoryOrderForSaleV2(SalesOrder order, Location warehouse) {
+
+      var parentOrderUID = order.OrderUID == string.Empty ? order.UID : order.OrderUID;
+
+      InventoryOrderFields inventoryFields = new InventoryOrderFields {
+        ParentOrderUID = parentOrderUID,
+        InventoryTypeUID = InventoryType.InventarioSalidasPorVenta.UID,
+        Description = $"Generado por pedido: {order.OrderNo}",
+        CurrencyUID = order.Currency.UID,
+        ExchangeRate = order.ExchangeRate,
+        RequestedByUID = order.RequestedBy.UID,
+        ResponsibleUID = "Empty",
+        WarehouseUID = warehouse.UID
+      };
+
+      InventoryOrder inventoryOrder = new InventoryOrder(inventoryFields.WarehouseUID,
+                                                         OrderType.InventoryOrder);
+
+      inventoryOrder.Update(inventoryFields);
+
+      inventoryOrder.Save();
+    }
+
     #endregion Public methods
 
+
+    #region Private methods
+
+    static public void DeleteInventoryOrdersBySalesOrder(SalesOrder order) {
+
+      var inventoryOrders = InventoryOrder.GetInventoryOrdersByParent(order.Id);
+
+      foreach (var invOrder in inventoryOrders) {
+        invOrder.Delete();
+        invOrder.Save();
+      }
+    }
+
+    #endregion
 
   } // class InventoryBuilder
 

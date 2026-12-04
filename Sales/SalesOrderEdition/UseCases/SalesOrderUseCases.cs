@@ -64,8 +64,9 @@ namespace Empiria.Trade.Sales.UseCases {
           break;
       }
 
-      GenerateInventoryOrder(order);
+      InventoryOrderUseCases.GenerateInventoryOrdersForSale(order, order.SalesOrderItems);
 
+      //InventoryOrderUseCases.GenerateInventoryOrderForSaleV1(order);
       return SalesOrderMapper.Map(order);
     }
 
@@ -114,22 +115,9 @@ namespace Empiria.Trade.Sales.UseCases {
     }
 
 
-    static public decimal GetItemExistence(int productId) {
-
-      var usecase = CataloguesUseCases.UseCaseInteractor();
-
-      FixedList<InventoryStockEntry> inventoryStock = InventoryBuilder.GetInventoryStockByProduct(
-                                                                        productId, "");
-
-      ProductEntry productEntry = ProductEntry.ParseId(productId);
-
-      return ProductBuilder.GetPackingSmallBagStockByInventoryUnit(inventoryStock, productEntry);
-    }
-
-
     public FixedList<ISalesOrderDto> GetOrdersByCustomerUID(string customerUID) {
       var helper = new SalesOrderHelper();
-      var customer = Parties.Party.Parse(customerUID);
+      var customer = Party.Parse(customerUID);
 
       FixedList<SalesOrder> salesOrders = helper.GetOrdersByCustomer(customer.Id);
 
@@ -152,6 +140,21 @@ namespace Empiria.Trade.Sales.UseCases {
       order.SetOrderActions(queryType);
 
       return SalesOrderMapper.Map(order);
+    }
+
+
+    public ISalesOrderDto GetSalesOrderForPacking(string orderUID, string pickingOrderUID) {
+
+      QueryType queryType = QueryType.SalesPacking;
+
+      SalesOrder order = SalesOrder.Parse(orderUID);
+
+      SetSalesOrderDefaultValues(order, queryType);
+
+      order.GetItemsAndOrderTotal();
+      order.SetOrderActions(queryType);
+
+      return SalesOrderMapper.MapForPacking(order, pickingOrderUID);
     }
 
 
@@ -187,6 +190,18 @@ namespace Empiria.Trade.Sales.UseCases {
 
       return SalesOrderMapper.Map(order);
     }
+
+
+    public FixedList<ISalesOrderDto> SearchPickingOrders(SearchOrderFields fields) {
+      Assertion.Require(fields, "fields");
+
+      var helper = new SalesOrderHelper(fields);
+
+      FixedList<SalesOrder> salesOrders = helper.GetOrdersToPacking();
+
+      return SearchSealesOrderMapper.MapPickingDescriptors(salesOrders);
+    }
+
 
 
     public SearchSalesOrderDto SearchSalesOrders(SearchOrderFields fields) {
@@ -358,19 +373,6 @@ namespace Empiria.Trade.Sales.UseCases {
       var moneyAccountUseCase = MoneyAccountUseCases.UseCaseInteractor();
 
       moneyAccountUseCase.AddCreditTransaction(trasnactionFields);
-    }
-
-
-    private void GenerateInventoryOrder(SalesOrder order) {
-
-      var inventoryOrders = InventoryOrderUseCases.GetInventoryOrdersByParent(order.Id);
-
-      foreach (var invOrder in inventoryOrders) {
-        invOrder.Delete();
-        invOrder.Save();
-      }
-
-      SalesOrderHelper.GenerateInventoryOrder(order);
     }
 
 

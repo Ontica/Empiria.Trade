@@ -18,6 +18,8 @@ using Empiria.Trade.Products;
 using Empiria.Trade.Inventory.Data;
 using Empiria.Trade.Inventory.Adapters;
 using Empiria.Parties;
+using System.Collections.Generic;
+using System;
 
 namespace Empiria.Trade.Inventory.UseCases {
 
@@ -40,51 +42,25 @@ namespace Empiria.Trade.Inventory.UseCases {
 
     #region Public methods
 
-    public InventoryHolderDto GetInventoryOrder(string orderUID) {
+    public InventoryHolderDto CloseInventoryOrder(string orderUID) {
       Assertion.Require(orderUID, nameof(orderUID));
 
-      InventoryOrder inventoryOrder = InventoryUtility.GetInventoryOrder(orderUID);
+      InventoryOrder order = InventoryOrder.Parse(orderUID);
 
-      InventoryOrderActions actions = InventoryUtility.GetActions(inventoryOrder);
+      order.Activate();
 
-      return InventoryOrderMapper.MapToHolderDto(inventoryOrder, actions);
-    }
+      order.Close(Party.ParseWithContact(ExecutionServer.CurrentContact));
+      order.Save();
 
+      order.CloseItems();
 
-    static public FixedList<InventoryOrder> GetInventoryOrdersByParent(int parentId) {
-      Assertion.Require(parentId, nameof(parentId));
+      //TODO DEFINIR QUE HACER CON ESTA FUNCION
+      //OutputInventoryEntriesVW(order);
 
-      return InventoryOrder.GetInventoryOrdersByParent(parentId);
-    }
+      var inventoryEntryUseCase = InventoryEntryUseCases.UseCaseInteractor();
+      inventoryEntryUseCase.CloseInventoryEntries(order.UID);
 
-
-    public InventoryOrderDataDto SearchInventoryOrder(InventoryOrderQuery query) {
-      Assertion.Require(query, nameof(query));
-
-      var filter = query.MapToFilterString();
-      var sort = query.MapToSortString();
-
-      FixedList<InventoryOrder> orders = InventoryOrderData.SearchInventoryOrders(filter, sort);
-
-      return InventoryOrderMapper.InventoryOrderDataDto(orders, query);
-    }
-
-
-    public FixedList<NamedEntityDto> GetOrderTypes() {
-      return InventoryType.GetList().MapToNamedEntityList();
-    }
-
-
-    public FixedList<NamedEntityDto> GetWarehouses() {
-
-      return CommonStorage.GetList<Location>().FindAll(x =>
-                              x.Level == 1 && x.GetStatus<EntityStatus>() != EntityStatus.Deleted)
-                          .MapToNamedEntityList();
-    }
-
-
-    public FixedList<NamedEntityDto> GetPartiesByRol(string rol) {
-      return Parties.Party.GetPartiesInRole(rol).MapToNamedEntityList();
+      return GetInventoryOrder(order.UID);
     }
 
 
@@ -116,7 +92,7 @@ namespace Empiria.Trade.Inventory.UseCases {
       var ifNotExistProductinLocation = VerifyProductAndLocationInOrder(order.Id, product.Id, location.Id);
 
       Assertion.Require(location, $"La ubicacion {fields.Location} no existe.");
-      
+
       Assertion.Require(order.Warehouse == InventoryBuilder.GetRootLocation(location),
                  $"La localización {fields.Location} no existe en el almacen {order.Warehouse.Name}");
 
@@ -147,28 +123,6 @@ namespace Empiria.Trade.Inventory.UseCases {
     }
 
 
-    public InventoryHolderDto CloseInventoryOrder(string orderUID) {
-      Assertion.Require(orderUID, nameof(orderUID));
-
-      InventoryOrder order = InventoryOrder.Parse(orderUID);
-      
-      order.Activate();
-
-      order.Close(Party.ParseWithContact(ExecutionServer.CurrentContact));
-      order.Save();
-
-      order.CloseItems();
-
-      //TODO DEFINIR QUE HACER CON ESTA FUNCION
-      //OutputInventoryEntriesVW(order);
-
-      var inventoryEntryUseCase = InventoryEntryUseCases.UseCaseInteractor();
-      inventoryEntryUseCase.CloseInventoryEntries(order.UID);
-
-      return GetInventoryOrder(order.UID);
-    }
-
-
     public void DeleteInventoryOrder(string orderUID) {
       Assertion.Require(orderUID, nameof(orderUID));
 
@@ -193,6 +147,63 @@ namespace Empiria.Trade.Inventory.UseCases {
       InventoryOrderData.DeleteEntry(order.Id, item.Id);
 
       return GetInventoryOrder(orderUID);
+    }
+
+
+    static public void GenerateInventoryOrdersForSale(SalesOrder order,
+                                                      FixedList<SalesOrderItem> items) {
+
+      FixedList<InventoryStockEntry> inventoryStocks = InventoryBuilder.GetInventoryStockForItems(items);
+
+      InventoryBuilder.GenerateInventoryOrdersForSale(order, items, inventoryStocks);
+    }
+
+    
+    public InventoryHolderDto GetInventoryOrder(string orderUID) {
+      Assertion.Require(orderUID, nameof(orderUID));
+
+      InventoryOrder inventoryOrder = InventoryUtility.GetInventoryOrder(orderUID);
+
+      InventoryOrderActions actions = InventoryUtility.GetActions(inventoryOrder);
+
+      return InventoryOrderMapper.MapToHolderDto(inventoryOrder, actions);
+    }
+
+
+    static public FixedList<InventoryOrder> GetInventoryOrdersByParent(int parentId) {
+      Assertion.Require(parentId, nameof(parentId));
+
+      return InventoryOrder.GetInventoryOrdersByParent(parentId);
+    }
+
+
+    public FixedList<NamedEntityDto> GetOrderTypes() {
+      return InventoryType.GetList().MapToNamedEntityList();
+    }
+
+
+    public FixedList<NamedEntityDto> GetPartiesByRol(string rol) {
+      return Party.GetPartiesInRole(rol).MapToNamedEntityList();
+    }
+
+
+    public FixedList<NamedEntityDto> GetWarehouses() {
+
+      return CommonStorage.GetList<Location>().FindAll(x =>
+                              x.Level == 1 && x.GetStatus<EntityStatus>() != EntityStatus.Deleted)
+                          .MapToNamedEntityList();
+    }
+
+
+    public InventoryOrderDataDto SearchInventoryOrder(InventoryOrderQuery query) {
+      Assertion.Require(query, nameof(query));
+
+      var filter = query.MapToFilterString();
+      var sort = query.MapToSortString();
+
+      FixedList<InventoryOrder> orders = InventoryOrderData.SearchInventoryOrders(filter, sort);
+
+      return InventoryOrderMapper.InventoryOrderDataDto(orders, query);
     }
 
 
@@ -232,27 +243,6 @@ namespace Empiria.Trade.Inventory.UseCases {
     }
 
 
-    private bool VerifyProductAndLocationInOrder(int orderId, int productID, int locationID) {
-      if (InventoryOrderData.VerifyProductAndLocationInOrder(orderId, productID, locationID) != 0) {
-        return false;
-      }
-      return true;
-    }
-
-
-    private void AddInventoryEntry(InventoryOrder order, InventoryOrderItem orderItem) {
-
-      var inventoryEntryType = InventoryEntryType.InventoryEntryItemType;
-
-      var inventoryEntry = new InventoryEntry(inventoryEntryType,
-                                              order, orderItem);
-
-      inventoryEntry.InitialEntry(orderItem.UnitPrice, orderItem.Location);
-
-      inventoryEntry.Save();
-    }
-
-
     public void OutputInventoryEntriesVW(InventoryOrder order) {
 
       foreach (var item in order.GetItems<InventoryOrderItem>()) {
@@ -268,6 +258,57 @@ namespace Empiria.Trade.Inventory.UseCases {
     }
 
     #endregion Public methods
+
+
+    #region Private methods
+
+    private void AddInventoryEntry(InventoryOrder order, InventoryOrderItem orderItem) {
+
+      var inventoryEntryType = InventoryEntryType.InventoryEntryItemType;
+
+      var inventoryEntry = new InventoryEntry(inventoryEntryType,
+                                              order, orderItem);
+
+      inventoryEntry.InitialEntry(orderItem.UnitPrice, orderItem.Location);
+
+      inventoryEntry.Save();
+    }
+
+
+    static public void GenerateInventoryOrderForSaleV1(SalesOrder order) {
+
+      InventoryBuilder.DeleteInventoryOrdersBySalesOrder(order);
+
+      var parentOrderUID = order.OrderUID == string.Empty ? order.UID : order.OrderUID;
+
+      InventoryOrderFields inventoryFields = new InventoryOrderFields {
+        ParentOrderUID = parentOrderUID,
+        InventoryTypeUID = InventoryType.InventarioSalidasPorVenta.UID,
+        Description = $"Generado por pedido: {order.OrderNo}",
+        CurrencyUID = order.Currency.UID,
+        ExchangeRate = order.ExchangeRate,
+        RequestedByUID = order.RequestedBy.UID,
+        ResponsibleUID = "Empty",
+        WarehouseUID = order.Warehouse.UID
+      };
+
+      InventoryOrder inventoryOrder = new InventoryOrder(inventoryFields.WarehouseUID,
+                                                         OrderType.InventoryOrder);
+
+      inventoryOrder.Update(inventoryFields);
+
+      inventoryOrder.Save();
+    }
+
+
+    private bool VerifyProductAndLocationInOrder(int orderId, int productID, int locationID) {
+      if (InventoryOrderData.VerifyProductAndLocationInOrder(orderId, productID, locationID) != 0) {
+        return false;
+      }
+      return true;
+    }
+
+    #endregion Private methods
 
   } // class InventoryOrderUseCases
 

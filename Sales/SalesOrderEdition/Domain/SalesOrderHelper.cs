@@ -35,30 +35,6 @@ namespace Empiria.Trade.Sales {
 
     #region Public methods
 
-    static internal void GenerateInventoryOrder(SalesOrder order) {
-
-      var parentOrderUID = order.OrderUID == string.Empty ? order.UID : order.OrderUID;
-
-      InventoryOrderFields inventoryFields = new InventoryOrderFields {
-        ParentOrderUID = parentOrderUID,
-        InventoryTypeUID = InventoryType.InventarioSalidasPorVenta.UID,
-        Description = $"Generado por pedido: {order.OrderNo}",
-        CurrencyUID = order.Currency.UID,
-        ExchangeRate = order.ExchangeRate,
-        RequestedByUID = order.RequestedBy.UID,
-        ResponsibleUID = "Empty",
-        WarehouseUID = order.Warehouse.UID
-      };
-
-      InventoryOrder inventoryOrder = new InventoryOrder(inventoryFields.WarehouseUID,
-                                                         OrderType.InventoryOrder);
-
-      inventoryOrder.Update(inventoryFields);
-
-      inventoryOrder.Save();
-    }
-
-
     public FixedList<SalesOrder> GetAuthorizationOrders() {
       //var orders = SalesOrderData.GetSalesOrdersToAuthorize(fields);
 
