@@ -66,6 +66,7 @@ namespace Empiria.Trade.Sales.Adapters {
 
   } // public class OrderDto
 
+
   // General Sales OrderInfo
   public class OrderDataDto {
     public string UID {
@@ -147,6 +148,7 @@ namespace Empiria.Trade.Sales.Adapters {
 
   } // class Data
 
+
   public class AuthorizationDto {
 
     public OrderStatus AuthorizationStatus {
@@ -162,6 +164,31 @@ namespace Empiria.Trade.Sales.Adapters {
     }
 
   } // class AuthorizationDto
+
+
+  /// <summary>Output DTO used to return orders. </summary>
+  public class PackagingHolderDto : ISalesOrderDto {
+
+    public OrderDataDto OrderData {
+      get; internal set;
+    }
+
+
+    public FixedList<SalesOrderItemDto> Items {
+      get; internal set;
+    }
+
+
+    public IShippingAndHandling Packing {
+      get; internal set;
+    }
+
+
+    public TransactionActionsDto Actions {
+      get; internal set;
+    }
+
+  } // public class OrderDto
 
 
 } // namespace Empiria.Trade.Sales.Adapters

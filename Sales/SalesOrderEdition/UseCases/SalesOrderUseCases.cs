@@ -130,6 +130,23 @@ namespace Empiria.Trade.Sales.UseCases {
     }
 
 
+    public ISalesOrderDto GetPackagingHolder(string pickingUID) {
+
+      var queryType = QueryType.SalesPacking;
+
+      InventoryOrder picking = InventoryOrder.Parse(pickingUID);
+
+      SalesOrder order = SalesOrder.Parse(picking.ParentOrder.Id);
+
+      SetSalesOrderDefaultValues(order, queryType);
+
+      order.GetItemsAndOrderTotal();
+      order.SetOrderActions(queryType);
+
+      return SalesOrderMapper.MapPackagingHolder(order, pickingUID);
+    }
+
+
     public ISalesOrderDto GetSalesOrder(string orderUID, QueryType queryType) {
 
       SalesOrder order = SalesOrder.Parse(orderUID);
@@ -138,6 +155,8 @@ namespace Empiria.Trade.Sales.UseCases {
 
       order.GetItemsAndOrderTotal();
       order.SetOrderActions(queryType);
+
+      //InventoryOrderUseCases.GenerateInventoryOrdersForSale(order, order.SalesOrderItems);
 
       return SalesOrderMapper.Map(order);
     }

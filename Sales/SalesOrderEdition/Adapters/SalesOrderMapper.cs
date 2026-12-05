@@ -42,6 +42,19 @@ namespace Empiria.Trade.Sales.Adapters {
     }
 
 
+    static public ISalesOrderDto MapPackagingHolder(SalesOrder order, string pickingUID) {
+
+      var dto = new PackagingHolderDto {
+        OrderData = MapDataDto(order),
+        Items = MapSalesOrderItems(order.SalesOrderItems),
+        Packing = GetPackingForOrder(order.UID, pickingUID),
+        Actions = TransactionActionsMapper.Map(order.Actions),
+      };
+
+      return dto;
+    }
+
+
     static public ISalesOrderDto MapForPacking(SalesOrder order, string pickingOrderUID) {
       var dto = new SalesOrderDto {
         OrderData = MapDataDto(order),

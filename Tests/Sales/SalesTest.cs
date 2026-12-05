@@ -43,11 +43,22 @@ namespace Empiria.Trade.Tests.Sales {
 
 
     [Fact]
+    public void GetPackagingHolder() {
+
+      var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
+
+      var sut = salesOrderUseCase.GetPackagingHolder("86b90756-4d48-452f-9250-7f21a484db0b");
+
+      Assert.NotNull(sut);
+    }
+
+
+    [Fact]
     public void GetSalesOrderByUID() {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
 
-      var sut = salesOrderUseCase.GetSalesOrder("c3ddd018-f379-4ddc-af7b-7b53b95aaf3a", QueryType.SalesPacking);
+      var sut = salesOrderUseCase.GetSalesOrder("ebade438-3b96-40bf-8a2a-20b74291fb64", QueryType.Sales);
 
       Assert.NotNull(sut);
     }

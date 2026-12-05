@@ -113,12 +113,31 @@ namespace Empiria.Trade.Core {
 
       foreach (var warehouse in groupByWarehouse) {
 
+        //ValuateExistenceByWarehouse(warehouse.Key, items, inventoryStocks);
+
         var warehouseStock = inventoryStocks.FindAll(x => x.Warehouse == warehouse.Key && x.Stock > 0);
 
         if (warehouseStock.Count > 0) {
           GenerateInventoryOrderForSaleV2(order, warehouse.Key);
         }
       }
+    }
+
+
+    static private void ValuateExistenceByWarehouse(Location warehouse, FixedList<SalesOrderItem> items,
+                                                    FixedList<InventoryStockEntry> inventoryStocks) {
+
+      foreach (var item in items) {
+        var totalStock = inventoryStocks.FindAll(x=>x.ProductId == item.ProductEntry.Id &&
+                                                 x.Warehouse.Id == warehouse.Id).Sum(x=>x.Stock);
+
+        if (item.Quantity <= totalStock) {
+
+        }
+
+      }
+
+      
     }
 
 

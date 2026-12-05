@@ -159,13 +159,11 @@ namespace Empiria.Trade.Sales.WebApi {
     [Route("v4/trade/orders/pickings/{pickingUID:guid}")]
     public SingleObjectModel GetPickingsForSalesOrder([FromUri] string pickingUID) {
 
-      Assertion.EnsureFailed("Funcionalidad en proceso de desarrollo");
-
       base.RequireResource(pickingUID, "orderUID");
 
       using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
 
-        ISalesOrderDto orderDto = usecases.GetSalesOrder(pickingUID, QueryType.SalesPacking);
+        ISalesOrderDto orderDto = usecases.GetPackagingHolder(pickingUID);
 
         return new SingleObjectModel(this.Request, orderDto);
       }
