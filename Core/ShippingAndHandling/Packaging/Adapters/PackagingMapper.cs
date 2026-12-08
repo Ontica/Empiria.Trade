@@ -171,6 +171,7 @@ namespace Empiria.Trade.Core {
       };
 
       picking.OrderUID = pickingData.OrderUID;
+      picking.UID = pickingData.OrderUID;
       picking.OrderNo = pickingData.InventoryOrderNo;
       picking.InventoryType = inventoryTypeDto;
       picking.RequestedBy = new NamedEntityDto(responsible.UID, responsible.Name);

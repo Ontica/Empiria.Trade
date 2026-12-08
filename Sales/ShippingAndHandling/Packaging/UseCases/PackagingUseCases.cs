@@ -87,70 +87,79 @@ namespace Empiria.Trade.Packaging.UseCases {
     }
 
 
-    public PackingDto GetPackagingForOrder(string orderUid, string pickingOrderUID = "") {
+    public PackingDto GetPackagingForOrder(string orderUid, string pickingUID = "") {
 
-      return GetPackaging(orderUid, pickingOrderUID);
+      return GetPackaging(orderUid, pickingUID);
     }
 
 
-    public ISalesOrderDto CreatePackagingEntry(string orderUID, PackagingEntryFields fields) {
+    public ISalesOrderDto CreatePackingItem(string pickingUID, PackagingEntryFields fields) {
 
-      PackagingEntry packagingOrder = new PackagingEntry(orderUID, fields, string.Empty);
+      PackagingEntry packagingOrder = new PackagingEntry(pickingUID, fields, string.Empty);
 
       packagingOrder.Save();
 
-      return GetSalesOrder(orderUID);
+      var usecases = SalesOrderUseCases.UseCaseInteractor();
+      return usecases.GetPackagingHolder(pickingUID);
     }
 
 
-    public ISalesOrderDto UpdatePackagingEntry(string orderUID, string orderPackingUID,
+    public ISalesOrderDto UpdatePackingItem(string pickingUID, string orderPackingUID,
                                                   PackagingEntryFields fields) {
 
+      var picking = InventoryOrder.Parse(pickingUID);
+
       var packagingEntry = PackagingEntry.Parse(orderPackingUID);
+      packagingEntry.Picking_Order = picking;
 
       packagingEntry.Update(fields, orderPackingUID);
 
       packagingEntry.Save();
 
-      return GetSalesOrder(orderUID);
+      var usecases = SalesOrderUseCases.UseCaseInteractor();
+      return usecases.GetPackagingHolder(pickingUID);
     }
 
 
-    public ISalesOrderDto UpdatePickingEntry(string orderUID) {
-
-      return GetSalesOrder(orderUID);
+    public ISalesOrderDto UpdatePickingEntry(string pickingUID) {
+      //TODO PICKING UPDATE
+      var usecases = SalesOrderUseCases.UseCaseInteractor();
+      return usecases.GetPackagingHolder(pickingUID);
     }
 
 
-    public ISalesOrderDto DeletePackageForItem(string orderUID, string packageForItemUID) {
+    public ISalesOrderDto DeletePackingItem(string pickingUID, string orderPackingUID) {
 
       var data = new PackagingData();
 
-      data.DeletePackageForItem(packageForItemUID);
+      data.DeletePackingItem(orderPackingUID);
 
-      return GetSalesOrder(orderUID);
+      var usecases = SalesOrderUseCases.UseCaseInteractor();
+      return usecases.GetPackagingHolder(pickingUID);
     }
 
 
-    public ISalesOrderDto CreatePackingOrderItemFields(
-              string orderUID, string orderPackingUID, MissingItemField missingItemFields) {
+    public ISalesOrderDto CreateMissPackingItemEntry(string pickingUID, string orderPackingUID,
+                                                 MissingItemField entryFields) {
 
-      var packagingOrder = new PackagingItem(orderUID, orderPackingUID, missingItemFields);
+      var packagingOrder = new PackagingItem(orderPackingUID, entryFields);
 
       packagingOrder.Save();
 
-      return GetSalesOrder(orderUID);
+      var usecases = SalesOrderUseCases.UseCaseInteractor();
+      return usecases.GetPackagingHolder(pickingUID);
     }
 
 
-    public ISalesOrderDto DeletePackingOrderItem(string orderUID,
-                                 string packingItemUID, string packingItemEntryUID) {
+    public ISalesOrderDto DeletePackingItemEntry(string pickingUID,
+                                 string orderPackingUID, string packingItemEntryUID) {
 
       var data = new PackagingData();
 
       data.DeletePackingOrderItem(packingItemEntryUID);
 
-      return GetSalesOrder(orderUID);
+      var usecases = SalesOrderUseCases.UseCaseInteractor();
+      return usecases.GetPackagingHolder(pickingUID);
     }
 
 
@@ -160,10 +169,10 @@ namespace Empiria.Trade.Packaging.UseCases {
     #region Private methods
 
 
-    private PackingDto GetPackaging(string orderUid, string pickingOrderUID = "") {
+    private PackingDto GetPackaging(string orderUid, string pickingUID = "") {
 
       var builder = new PackagingBuilder();
-      var packaging = builder.GetPackagingEntriesWithItemsByOrder(orderUid, pickingOrderUID);
+      var packaging = builder.GetPackagingEntriesWithItemsByOrder(orderUid, pickingUID);
       
       return PackagingMapper.MapPackingDto(packaging);
     }

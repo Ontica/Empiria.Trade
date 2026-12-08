@@ -18,6 +18,11 @@ namespace Empiria.Trade.Core {
   public class PackagingEntryFields {
 
 
+    public string PickingOrderUID {
+      get; set;
+    }
+
+
     public string OrderUID {
       get; set;
     }

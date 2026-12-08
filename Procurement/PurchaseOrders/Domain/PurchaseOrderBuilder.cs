@@ -9,6 +9,7 @@
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 using System;
 using System.Linq;
+using Empiria.Locations;
 using Empiria.Orders;
 using Empiria.Trade.Core;
 
@@ -32,7 +33,7 @@ namespace Empiria.Trade.Procurement.Domain {
 
       inventoryOrder.Save();
 
-      GenerateInventoryOrderItems(purchaseOrder, inventoryOrder);
+      GenerateInventoryItemsFromPurchaseOrder(purchaseOrder, inventoryOrder);
     }
 
 
@@ -77,8 +78,8 @@ namespace Empiria.Trade.Procurement.Domain {
     }
 
 
-    static private void GenerateInventoryOrderItems(PurchaseOrder purchaseOrder,
-                                                    InventoryOrder inventoryOrder) {
+    static private void GenerateInventoryItemsFromPurchaseOrder(PurchaseOrder purchaseOrder,
+                                                                InventoryOrder inventoryOrder) {
       
       var purchaseOrderItems = PurchaseOrderItem.GetListFor(purchaseOrder);
 
@@ -90,7 +91,7 @@ namespace Empiria.Trade.Procurement.Domain {
         var orderItemType = OrderItemType.InventoryOrderItemType;
         
         InventoryOrderItem orderItem = new InventoryOrderItem(orderItemType, inventoryOrder,
-                                                              new Locations.Location());
+                                                              new Location());
 
         orderItem.UpdateItem(inventoryItemFields);
         

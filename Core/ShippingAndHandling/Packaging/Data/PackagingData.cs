@@ -128,7 +128,7 @@ namespace Empiria.Trade.Core
       var op = DataOperation.Parse("write_OMS_Packaging",
                 packagingEntry.Id, packagingEntry.UID, packagingEntry.PackageType.Id,
                 packagingEntry.SalesOrder.Id, packagingEntry.PackageID, packagingEntry.PostedBy.Id,
-                packagingEntry.PostingTime);
+                packagingEntry.PostingTime, packagingEntry.Picking_Order.Id);
 
       DataWriter.Execute(op);
     }
@@ -154,9 +154,9 @@ namespace Empiria.Trade.Core
     }
 
 
-    public void DeletePackageForItem(string packageForItemUID) {
+    public void DeletePackingItem(string orderPackingUID) {
       
-      var package = PackagingEntry.Parse(packageForItemUID);
+      var package = PackagingEntry.Parse(orderPackingUID);
 
       if (package?.OrderPackingId > 0) {
 

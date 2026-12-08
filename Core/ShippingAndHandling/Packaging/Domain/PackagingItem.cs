@@ -34,9 +34,9 @@ namespace Empiria.Trade.Core {
     static public PackagingItem Empty => ParseEmpty<PackagingItem>();
 
 
-    public PackagingItem(string orderUID, string orderPackingUID, MissingItemField missingItemFields) {
-
-      Update(orderUID, orderPackingUID, missingItemFields);
+    public PackagingItem(string orderPackingUID, MissingItemField missingItemFields) {
+      
+      Update(orderPackingUID, missingItemFields);
     }
 
     #endregion Constructor and parsers
@@ -121,7 +121,9 @@ namespace Empiria.Trade.Core {
     }
 
 
-    public void Update(string orderUID, string orderPackingUID, MissingItemField missingItemFields) {
+    public void Update(string orderPackingUID, MissingItemField missingItemFields) {
+
+      //TODO ENVIAR INVENTORY ENTRY ID
 
       var warehouseBin = Location.Parse(missingItemFields.WarehouseBinUID);
       var orderItem = SalesOrderItem.Parse(missingItemFields.orderItemUID);

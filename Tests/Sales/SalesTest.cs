@@ -47,7 +47,7 @@ namespace Empiria.Trade.Tests.Sales {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
 
-      var sut = salesOrderUseCase.GetPackagingHolder("86b90756-4d48-452f-9250-7f21a484db0b");
+      var sut = salesOrderUseCase.GetPackagingHolder("2ffc8db7-5ec2-4d77-91d1-262b6cd1d6b4");
 
       Assert.NotNull(sut);
     }

@@ -36,7 +36,8 @@ namespace Empiria.Trade.Core
     #region Public methods
 
     public PackingEntry GetPackagingEntriesWithItemsByOrder(string orderUID, string pickingOrderUID = "") {
-
+      
+      //OMS_Packaging
       FixedList<PackagingEntry> packagingEntries = PackagingData.GetPackagingEntriesByOrder(orderUID);
 
       return MergePackagesIntoPackingEntry(orderUID, packagingEntries, pickingOrderUID);
@@ -107,17 +108,17 @@ namespace Empiria.Trade.Core
 
       var helper = new PackingHelper();
 
+      //OMS_Packaging
       FixedList<PackagedForItem> packagesForItems = helper.GetPackagesByOrder(orderUID, packagingEntries);
-
-      PackagedData packingData = helper.GetPackingData(orderUID, packagesForItems);
 
       FixedList<MissingItem> missingItems = helper.GetMissingItems(
         orderUID, packagesForItems);
 
       PickingData pickingData = GetPickingData(orderUID, pickingOrderUID);
 
-      var packingEntry = new PackingEntry();
+      PackagedData packingData = helper.GetPackingData(orderUID, packagesForItems);
 
+      var packingEntry = new PackingEntry();
       packingEntry.PickingData = pickingData;
       packingEntry.PackagedItems = packagesForItems;
       packingEntry.Data = packingData;

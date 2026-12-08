@@ -61,14 +61,14 @@ namespace Empiria.Trade.Core {
 
     public FixedList<PackagedForItem> GetPackagesByOrder(string orderUid,
                                           FixedList<PackagingEntry> packagingEntries) {
-
+      
       if (packagingEntries.Count == 0) {
         return new FixedList<PackagedForItem>();
       }
 
       var packagesList = new List<PackagedForItem>();
 
-      foreach (var entry in packagingEntries) {
+      foreach (var entry in packagingEntries) { // CADA PACKAGIN ENTRY ES UN PICKING - WAREHOUSE
         
         PackageType packageType = GetPackageTypeById(entry.PackageType.Id);
 
@@ -78,7 +78,7 @@ namespace Empiria.Trade.Core {
         package.PackageID = entry.PackageID;
         package.PackageTypeUID = packageType.UID;
         package.PackageTypeName = packageType.Name;
-        package.OrderItems = GetPackingItems(entry.OrderPackingId);
+        package.OrderItems = GetPackingItems(entry.OrderPackingId); // TODO PackingItems POR PICKING
         package.PackageWeight = package.OrderItems.Sum(x => x.ItemWeight);
         package.PackageVolume = packageType.TotalVolume;
 

@@ -32,9 +32,10 @@ namespace Empiria.Trade.Core {
 
     static public PackagingEntry Empty => ParseEmpty<PackagingEntry>();
 
-    public PackagingEntry(string orderUID, PackagingEntryFields fields, string orderPackingUID) {
+    public PackagingEntry(string pickingOrderUID, PackagingEntryFields fields, string orderPackingUID) {
 
-      this.SalesOrder = SalesOrder.Parse(orderUID);
+      this.Picking_Order = InventoryOrder.Parse(pickingOrderUID);
+      this.SalesOrder = SalesOrder.Parse(Picking_Order.ParentOrder.Id);
 
       Update(fields, orderPackingUID);
     }
@@ -53,6 +54,12 @@ namespace Empiria.Trade.Core {
     [DataField("Order_Packing_UID")]
     public string OrderPackingUID {
       get; private set;
+    }
+
+
+    [DataField("Picking_Order_Id")]
+    public InventoryOrder Picking_Order {
+      get; set;
     }
 
 
@@ -107,8 +114,6 @@ namespace Empiria.Trade.Core {
 
       fields.EnsureIsValid(SalesOrder.UID, orderPackingUID);
       
-      var packaging = Parse(orderPackingUID);
-
       PackageType = PackageType.Parse(fields.PackageTypeUID);
       PackageID = fields.PackageID;
     }
