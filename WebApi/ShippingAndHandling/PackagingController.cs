@@ -11,7 +11,7 @@ using System;
 using System.Web.Http;
 using Empiria.Trade.Core;
 using Empiria.Trade.Packaging.UseCases;
-
+using Empiria.Trade.Sales.UseCases;
 using Empiria.WebApi;
 //using Empiria.Trade.Shipping.UseCases;
 
@@ -24,7 +24,22 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
     #region Web Apis
 
     [HttpGet]
-    [Route("v4/trade/sales/packing/package-types")]
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}")]
+    public SingleObjectModel GetPickingsForSalesOrder([FromUri] string pickingUID) {
+
+      base.RequireResource(pickingUID, "pickingUID");
+
+      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+
+        ISalesOrderDto orderDto = usecases.GetPackagingHolder(pickingUID);
+
+        return new SingleObjectModel(this.Request, orderDto);
+      }
+    }
+
+
+    [HttpGet]
+    [Route("v4/trade/orders/pickings/package-types")]
     public CollectionModel GetPackageTypeList() {
 
       using (var usecases = PackagingUseCases.UseCaseInteractor()) {
@@ -32,6 +47,20 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
         FixedList<INamedEntity> packingDetail = usecases.GetPackageTypeList();
 
         return new CollectionModel(this.Request, packingDetail);
+      }
+    }
+
+
+    [HttpPost]
+    [Route("v4/trade/orders/pickings/search")]
+    public CollectionModel GetPickingOrders([FromBody] SearchOrderFields fields) {
+
+      base.RequireBody(fields);
+      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+
+        FixedList<ISalesOrderDto> salesOrders = usecases.SearchPickingOrders(fields);
+
+        return new CollectionModel(base.Request, salesOrders);
       }
     }
 
@@ -50,15 +79,15 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
 
 
     [HttpPost]
-    [Route("v4/trade/sales/packing/{orderUID:guid}/packing-item")]
-    public SingleObjectModel CreatePackagingEntry([FromUri] string orderUID,
-                                                [FromBody] PackagingEntryFields packingItemFields) {
-      
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}/packing-items")]
+    public SingleObjectModel CreatePackingItem([FromUri] string pickingUID,
+                                              [FromBody] PackagingEntryFields packingItemFields) {
+
       base.RequireBody(packingItemFields);
 
       using (var usecases = PackagingUseCases.UseCaseInteractor()) {
 
-        ISalesOrderDto packingItem = usecases.CreatePackagingEntry(orderUID, packingItemFields);
+        ISalesOrderDto packingItem = usecases.CreatePackingItem(pickingUID, packingItemFields);
 
         return new SingleObjectModel(this.Request, packingItem);
       }
@@ -66,82 +95,96 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
 
 
     [HttpPut]
-    [Route("v4/trade/sales/packing/{orderUID:guid}/packing-item/{packingItemUID:guid}")]
-    public SingleObjectModel UpdatePackageForItem([FromUri] string orderUID,
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}/packing-items/{packingItemUID:guid}")]
+    public SingleObjectModel UpdatePackingItem([FromUri] string pickingUID,
                                                 [FromUri] string packingItemUID,
                                                 [FromBody] PackagingEntryFields packingItemFields) {
-      
+
       base.RequireBody(packingItemFields);
 
       using (var usecases = PackagingUseCases.UseCaseInteractor()) {
 
-        ISalesOrderDto packingItem = usecases.UpdatePackagingEntry(orderUID, packingItemUID, packingItemFields);
+        ISalesOrderDto packagingHolder = usecases.UpdatePackingItem(pickingUID, packingItemUID, packingItemFields);
 
-        return new SingleObjectModel(this.Request, packingItem);
+        return new SingleObjectModel(this.Request, packagingHolder);
       }
     }
 
 
     [HttpPut]
-    [Route("v4/trade/sales/packing/{orderUID:guid}/picking")]
-    public SingleObjectModel UpdatePicking([FromUri] string orderUID) {
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}/picking")]
+    public SingleObjectModel UpdatePicking([FromUri] string pickingUID) {
 
       Assertion.RequireFail("Funcionalidad en proceso de desarrollo");
 
       using (var usecases = PackagingUseCases.UseCaseInteractor()) {
 
-        ISalesOrderDto packingItem = usecases.UpdatePickingEntry(orderUID);
+        ISalesOrderDto packagingHolder = usecases.UpdatePickingEntry(pickingUID);
 
-        return new SingleObjectModel(this.Request, packingItem);
+        return new SingleObjectModel(this.Request, packagingHolder);
       }
     }
 
 
     [HttpDelete]
-    [Route("v4/trade/sales/packing/{orderUID:guid}/packing-item/{packingItemUID:guid}")]
-    public SingleObjectModel DeletePackageForItem([FromUri] string orderUID, [FromUri] string packingItemUID) {
-      
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}/packing-items/{packingItemUID:guid}")]
+    public SingleObjectModel DeletePackingItem([FromUri] string pickingUID, [FromUri] string packingItemUID) {
+
       using (var usecases = PackagingUseCases.UseCaseInteractor()) {
 
-        ISalesOrderDto packingItem = usecases.DeletePackageForItem(orderUID, packingItemUID);
+        ISalesOrderDto packagingHolder = usecases.DeletePackingItem(pickingUID, packingItemUID);
 
-        return new SingleObjectModel(this.Request, packingItem);
+        return new SingleObjectModel(this.Request, packagingHolder);
       }
     }
 
 
     [HttpPost]
-    [Route("v4/trade/sales/packing/{orderUID:guid}/packing-item/" +
-           "{packingItemUID:guid}")]
-    public SingleObjectModel CreatePackingOrderItemFields([FromUri] string orderUID,
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}/packing-items/{packingItemUID:guid}/entries")]
+    public SingleObjectModel CreatePackingItemEntry([FromUri] string pickingUID,
                                                 [FromUri] string packingItemUID,
-                                                [FromBody] MissingItemField missingItemFields) {
-      
-      base.RequireBody(missingItemFields);
+                                                [FromBody] MissingItemField entryFields) {
+
+      base.RequireBody(entryFields);
 
       using (var usecases = PackagingUseCases.UseCaseInteractor()) {
 
-        ISalesOrderDto packingOrderItemFields = usecases.CreatePackingOrderItemFields(
-                                                        orderUID, packingItemUID, missingItemFields);
+        ISalesOrderDto packagingHolder = usecases.CreateMissPackingItemEntry(pickingUID, packingItemUID,
+                                                                         entryFields);
+
+        return new SingleObjectModel(this.Request, packagingHolder);
+      }
+    }
+
+
+    [HttpDelete]
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}/packing-items/" +
+           "{packingItemUID:guid}/entries/{packingItemEntryUID:guid}")]
+    public SingleObjectModel DeletePackingItemEntry([FromUri] string pickingUID,
+                                                          [FromUri] string packingItemUID,
+                                                          [FromUri] string packingItemEntryUID) {
+
+      using (var usecases = PackagingUseCases.UseCaseInteractor()) {
+
+        ISalesOrderDto packingOrderItemFields = usecases.DeletePackingItemEntry(
+                                                  pickingUID, packingItemUID, packingItemEntryUID);
 
         return new SingleObjectModel(this.Request, packingOrderItemFields);
       }
     }
 
 
-    [HttpDelete]
-    [Route("v4/trade/sales/packing/{orderUID:guid}/packing-item/" +
-           "{packingItemUID:guid}/{packingItemEntryUID:guid}")]
-    public SingleObjectModel DeletePackingOrderItemFields([FromUri] string orderUID,
-                                                          [FromUri] string packingItemUID,
-                                                          [FromUri] string packingItemEntryUID) {
-      
-      using (var usecases = PackagingUseCases.UseCaseInteractor()) {
+    [HttpPost]
+    //[Route("v4/trade/sales/orders/{orderUID:guid}/supply")]
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}/supply")]
+    public SingleObjectModel SupplySalesOrder([FromUri] string pickingUID) {
 
-        ISalesOrderDto packingOrderItemFields = usecases.DeletePackingOrderItem(
-                                                  orderUID, packingItemUID, packingItemEntryUID);
+      base.RequireResource(pickingUID, "pickingUID");
 
-        return new SingleObjectModel(this.Request, packingOrderItemFields);
+      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+        ISalesOrderDto orderDto = usecases.SupplySalesOrder(pickingUID);
+
+        return new SingleObjectModel(this.Request, orderDto);
       }
     }
 

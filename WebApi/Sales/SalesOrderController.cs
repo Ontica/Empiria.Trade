@@ -141,35 +141,6 @@ namespace Empiria.Trade.Sales.WebApi {
     }
 
 
-    [HttpPost]
-    [Route("v4/trade/orders/picking/search")]
-    public CollectionModel GetPickingOrders([FromBody] SearchOrderFields fields) {
-
-      base.RequireBody(fields);
-      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
-
-        FixedList<ISalesOrderDto> salesOrders = usecases.SearchPickingOrders(fields);
-
-        return new CollectionModel(base.Request, salesOrders);
-      }
-    }
-
-
-    [HttpGet]
-    [Route("v4/trade/orders/pickings/{pickingUID:guid}")]
-    public SingleObjectModel GetPickingsForSalesOrder([FromUri] string pickingUID) {
-
-      base.RequireResource(pickingUID, "orderUID");
-
-      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
-
-        ISalesOrderDto orderDto = usecases.GetPackagingHolder(pickingUID);
-
-        return new SingleObjectModel(this.Request, orderDto);
-      }
-    }
-
-
     [HttpGet]
     [Route("v4/trade/sales/orders/customers/{customerUID:guid}")]
     public CollectionModel GetSalesOrderByCustomer([FromUri] string customerUID) {
@@ -250,20 +221,6 @@ namespace Empiria.Trade.Sales.WebApi {
 
       using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
         ISalesOrderDto orderDto = usecases.SetSalesOrderToAuthorized(orderUID);
-
-        return new SingleObjectModel(this.Request, orderDto);
-      }
-    }
-
-
-    [HttpPost]
-    [Route("v4/trade/sales/orders/{orderUID:guid}/supply")]
-    public SingleObjectModel SupplySalesOrder([FromUri] string orderUID) {
-
-      base.RequireResource(orderUID, "orderUID");
-
-      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
-        ISalesOrderDto orderDto = usecases.SupplySalesOrder(orderUID);
 
         return new SingleObjectModel(this.Request, orderDto);
       }
