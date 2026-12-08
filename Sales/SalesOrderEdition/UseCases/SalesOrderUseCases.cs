@@ -64,9 +64,8 @@ namespace Empiria.Trade.Sales.UseCases {
           break;
       }
 
-      InventoryOrderUseCases.GenerateInventoryOrdersForSale(order, order.SalesOrderItems);
+      //InventoryOrderUseCases.GenerateInventoryOrdersForSale(order, order.SalesOrderItems);
 
-      //InventoryOrderUseCases.GenerateInventoryOrderForSaleV1(order);
       return SalesOrderMapper.Map(order);
     }
 
@@ -155,8 +154,6 @@ namespace Empiria.Trade.Sales.UseCases {
 
       order.GetItemsAndOrderTotal();
       order.SetOrderActions(queryType);
-
-      //InventoryOrderUseCases.GenerateInventoryOrdersForSale(order, order.SalesOrderItems);
 
       return SalesOrderMapper.Map(order);
     }
@@ -329,6 +326,8 @@ namespace Empiria.Trade.Sales.UseCases {
 
 
     public ISalesOrderDto SupplySalesOrder(string orderUID) {
+
+      //TODO, CERRAR SURTIDOS DE ORDER PARA PASAR A ENVIO
 
       Assertion.Require(orderUID, "orderUID");
 

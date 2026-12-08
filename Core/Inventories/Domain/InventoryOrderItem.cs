@@ -53,6 +53,10 @@ namespace Empiria.Trade.Core {
     }
 
 
+    public ProductEntry ProductEntry {
+      get; set;
+    }
+
     public decimal PackagingSize {
       get {
         return ProductEntry.ParseUID(this.Product.UID).PackagingSize;
@@ -75,6 +79,11 @@ namespace Empiria.Trade.Core {
     }
 
 
+    public void GetProductByUID(string productUID) {
+      this.Product = ProductEntry.ParseUID(productUID);
+    }
+
+
     public void Update(InventoryOrderItemFields fields) {
       Assertion.Require(fields, nameof(fields));
 
@@ -91,7 +100,11 @@ namespace Empiria.Trade.Core {
     public void UpdateItem(InventoryOrderItemFields fields) {
       Assertion.Require(fields, nameof(fields));
 
-      this.Product = ProductEntry.ParseUID(this.Product.UID);
+      if (this.Product.UID != string.Empty) {
+        this.Product = ProductEntry.ParseUID(this.Product.UID);
+      } else {
+        this.Product = this.ProductEntry;
+      }
 
       fields.EnsureValid();
 

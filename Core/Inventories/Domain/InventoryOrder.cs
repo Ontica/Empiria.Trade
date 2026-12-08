@@ -24,6 +24,9 @@ namespace Empiria.Trade.Core {
       //Requeired by Empiria Framework
     }
 
+    public InventoryOrder() {
+
+    }
 
     public InventoryOrder(string warehouseUID, OrderType orderType) : base(orderType) {
       Assertion.Require(warehouseUID, nameof(warehouseUID));
