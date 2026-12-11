@@ -16,6 +16,7 @@ using Empiria.WebApi;
 using Empiria.Trade.Sales.Adapters;
 using Empiria.Trade.Sales.UseCases;
 using Empiria.Trade.Core;
+using Empiria.Storage;
 
 namespace Empiria.Trade.Sales.WebApi {
 
@@ -109,6 +110,22 @@ namespace Empiria.Trade.Sales.WebApi {
 
         return new SingleObjectModel(this.Request, orderDto);
       }
+    }
+
+
+    [HttpGet]
+    [Route("v4/trade/sales/orders/{orderUID:guid}/print")]
+    public SingleObjectModel PrintAssetTransaction([FromUri] string orderUID) {
+
+      //var transaction = AssetTransaction.Parse(orderUID);
+
+      //using (var reportingService = AssetsReportingService.ServiceInteractor()) {
+      //FileDto file = reportingService.ExportAssetsTransactionToPdf(transaction);
+
+      FileDto file = new FileDto(FileType.Pdf, "http://192.168.1.209/trade.output.files/PRUEBAS.pdf");
+
+      return new SingleObjectModel(base.Request, file);
+      //}
     }
 
 
