@@ -10,14 +10,14 @@
 using System;
 using Empiria.Data;
 using Empiria.Orders;
+using Empiria.StateEnums;
 using Empiria.Trade.Core.Catalogues;
 
-namespace Empiria.Trade.Core
-{
+namespace Empiria.Trade.Core {
 
 
-    /// <summary>Provides data read  and write methods for packaging.</summary>
-    public class PackagingData {
+  /// <summary>Provides data read  and write methods for packaging.</summary>
+  public class PackagingData {
 
 
     public FixedList<Packing> GetPackagingForOrder(string orderUid) {
@@ -38,16 +38,35 @@ namespace Empiria.Trade.Core
     }
 
 
-    static public FixedList<PackagingEntry> GetPackagingEntriesByOrder(string orderUid) {
+    static public FixedList<PackagingEntry> GetPackagingsByPicking(string pickingUID) {
 
-      int orderId = Order.Parse(orderUid).Id;
+      int pickingId = InventoryOrder.Parse(pickingUID).Id;
 
-      string sql = $"SELECT * FROM OMS_Packaging WHERE Order_Id = {orderId}";
+      string sql = $"SELECT * FROM OMS_Packaging WHERE Picking_Order_Id = {pickingId}";
 
       var dataOperation = DataOperation.Parse(sql);
 
       return DataReader.GetPlainObjectFixedList<PackagingEntry>(dataOperation);
 
+    }
+
+
+    static public FixedList<PackagingEntry> GetPackagingEntriesByOrder(string orderUid, string pickingUID = "") {
+
+      int orderId = Order.Parse(orderUid).Id;
+      var pickingFilter = string.Empty;
+
+      if (pickingUID != string.Empty) {
+        var picking = InventoryOrder.Parse(pickingUID);
+        pickingFilter = $"AND Picking_Order_Id = {picking.Id} ";
+      }
+
+      string sql = $"SELECT * FROM OMS_Packaging WHERE Order_Id = {orderId} " +
+                   $"{pickingFilter}";
+
+      var dataOperation = DataOperation.Parse(sql);
+
+      return DataReader.GetPlainObjectFixedList<PackagingEntry>(dataOperation);
     }
 
 
@@ -128,7 +147,7 @@ namespace Empiria.Trade.Core
       var op = DataOperation.Parse("write_OMS_Packaging",
                 packagingEntry.Id, packagingEntry.UID, packagingEntry.PackageType.Id,
                 packagingEntry.SalesOrder.Id, packagingEntry.PackageID, packagingEntry.PostedBy.Id,
-                packagingEntry.PostingTime, packagingEntry.Picking_Order.Id);
+                packagingEntry.PostingTime, packagingEntry.Picking_Order.Id, (char) packagingEntry.Status);
 
       DataWriter.Execute(op);
     }
@@ -145,7 +164,7 @@ namespace Empiria.Trade.Core
 
 
     public void DeletePackingOrderItem(string packingItemEntryUID) {
-      
+
       string sql = $"DELETE FROM OMS_Packaging_Items WHERE Packing_Item_UID = '{packingItemEntryUID}'";
 
       var dataOperation = DataOperation.Parse(sql);
@@ -155,7 +174,7 @@ namespace Empiria.Trade.Core
 
 
     public void DeletePackingItem(string orderPackingUID) {
-      
+
       var package = PackagingEntry.Parse(orderPackingUID);
 
       if (package?.OrderPackingId > 0) {
@@ -172,7 +191,17 @@ namespace Empiria.Trade.Core
 
         DataWriter.Execute(dataOpPackage);
       }
-      
+    }
+
+
+    static public void UpdatePackagingStatus(int pickingId, EntityStatus status) {
+
+      var sql = $"UPDATE OMS_Packaging SET Order_Packing_Status = '{(char) status}' " +
+                $"WHERE Picking_Order_Id = {pickingId}";
+
+      var op = DataOperation.Parse(sql);
+
+      DataWriter.Execute(op);
     }
 
 
@@ -216,6 +245,10 @@ namespace Empiria.Trade.Core
       get; set;
     }
 
+
+    public decimal PickingItemQuantity {
+      get; set;
+    }
 
   }
 

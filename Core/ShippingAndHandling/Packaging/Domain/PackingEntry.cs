@@ -110,6 +110,11 @@ namespace Empiria.Trade.Core {
     }
 
 
+    public string PickingOrderUID {
+      get; set;
+    }
+
+
     public string OrderUID {
       get; set;
     }

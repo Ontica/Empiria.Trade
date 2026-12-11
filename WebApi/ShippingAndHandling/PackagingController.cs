@@ -29,7 +29,7 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
 
       base.RequireResource(pickingUID, "pickingUID");
 
-      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+      using (var usecases = PackagingUseCases.UseCaseInteractor()) {
 
         ISalesOrderDto orderDto = usecases.GetPackagingHolder(pickingUID);
 
@@ -53,10 +53,10 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
 
     [HttpPost]
     [Route("v4/trade/orders/pickings/search")]
-    public CollectionModel GetPickingOrders([FromBody] SearchOrderFields fields) {
+    public CollectionModel SearchPickingOrders([FromBody] SearchOrderFields fields) {
 
       base.RequireBody(fields);
-      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+      using (var usecases = PackagingUseCases.UseCaseInteractor()) {
 
         FixedList<ISalesOrderDto> salesOrders = usecases.SearchPickingOrders(fields);
 
@@ -181,8 +181,8 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
 
       base.RequireResource(pickingUID, "pickingUID");
 
-      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
-        ISalesOrderDto orderDto = usecases.SupplySalesOrder(pickingUID);
+      using (var usecases = PackagingUseCases.UseCaseInteractor()) {
+        ISalesOrderDto orderDto = usecases.ClosePickingToSupply(pickingUID);
 
         return new SingleObjectModel(this.Request, orderDto);
       }

@@ -49,7 +49,7 @@ namespace Empiria.Trade.Products {
 
         if (stockByProductUnit.Count > 0) {
 
-          stockByPresentation += product.GetPackingSmallBagStockByInventoryUnit(stockByProductUnit.ToFixedList(), group.Key);
+          stockByPresentation += product.GetPackingSmallBagStockByInventoryUnit(stockByProductUnit.ToFixedList().Sum(x=>x.Stock), group.Key);
         }
       }
       return stockByPresentation;

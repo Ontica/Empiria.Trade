@@ -8,20 +8,19 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 using System;
-
 using System.Threading.Tasks;
 using Empiria.DataTypes;
-
-using Xunit;
-
+using Empiria.Services;
 using Empiria.Tests;
-using Empiria.Trade.Sales.ShippingAndHandling;
-using Empiria.Trade.Sales.ShippingAndHandling.UseCases;
-using Empiria.Trade.Sales.ShippingAndHandling.Adapters;
-using Empiria.Trade.Sales.Adapters;
+using Empiria.Trade.Core;
 using Empiria.Trade.Inventory.Adapters;
 using Empiria.Trade.Packaging.UseCases;
-using Empiria.Trade.Core;
+using Empiria.Trade.Sales.Adapters;
+using Empiria.Trade.Sales.ShippingAndHandling;
+using Empiria.Trade.Sales.ShippingAndHandling.Adapters;
+using Empiria.Trade.Sales.ShippingAndHandling.UseCases;
+using Empiria.Trade.Sales.UseCases;
+using Xunit;
 
 namespace Empiria.Trade.Tests {
 
@@ -41,6 +40,27 @@ namespace Empiria.Trade.Tests {
 
     #region Facts
 
+    [Fact]
+    public void ClosePickingToSupplyTest() {
+
+      var usecase = PackagingUseCases.UseCaseInteractor();
+
+      var sut = usecase.ClosePickingToSupply("c1e1fed1-d450-4d72-80f4-8e7799a97d4c");
+
+      Assert.NotNull(sut);
+    }
+
+
+    [Fact]
+    public void GetPackagingHolder() {
+
+      var usecase = PackagingUseCases.UseCaseInteractor();
+
+      var sut = usecase.GetPackagingHolder("86b90756-4d48-452f-9250-7f21a484db0b");
+
+      Assert.NotNull(sut);
+    }
+
 
     [Fact]
     public void GetPackagingTest() {
@@ -52,9 +72,9 @@ namespace Empiria.Trade.Tests {
       Assert.NotNull(sut);
 
     }
-    
 
-      [Fact]
+
+    [Fact]
     public void GetPackingOrderItemTest() {
 
       var usecase = PackagingUseCases.UseCaseInteractor();
@@ -86,7 +106,7 @@ namespace Empiria.Trade.Tests {
       string orderUid = "13489f86-1d3d-4e93-a59c-f2c555298f5d";//"e1513326-ffa6-4a3d-af32-6e9d41316606";
 
       PackingDto sut = usecase.GetPackagingForOrder(orderUid);
-      
+
       Assert.NotNull(sut);
     }
 
@@ -194,6 +214,20 @@ namespace Empiria.Trade.Tests {
       Assert.NotNull(sut);
     }
 
+
+    [Fact]
+    public void SearchPickingDescriptorsTest() {
+
+      var usecases = PackagingUseCases.UseCaseInteractor();
+
+      SearchOrderFields fields = new SearchOrderFields {
+        QueryType = QueryType.SalesPacking
+      };
+
+      FixedList<ISalesOrderDto> sut = usecases.SearchPickingOrders(fields);
+
+      Assert.NotNull(sut);
+    }
 
     #endregion Facts
 

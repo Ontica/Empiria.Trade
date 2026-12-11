@@ -7,10 +7,14 @@
 *  Summary  : Use cases used to build packaging orders.                                                      *
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
-using System.Collections.Generic;
+
+using System;
 using Empiria.Services;
+using Empiria.StateEnums;
 using Empiria.Trade.Core;
-using Empiria.Trade.Core.Catalogues;
+using Empiria.Trade.Packaging.Adapters;
+using Empiria.Trade.Sales;
+using Empiria.Trade.Sales.Adapters;
 using Empiria.Trade.Sales.UseCases;
 
 namespace Empiria.Trade.Packaging.UseCases {
@@ -35,6 +39,18 @@ namespace Empiria.Trade.Packaging.UseCases {
 
 
     #region Use cases
+
+    public ISalesOrderDto GetPackagingHolder(string pickingUID) {
+
+      InventoryOrder picking = InventoryOrder.Parse(pickingUID);
+
+      SalesOrder order = SalesOrderUseCases.GetOrder(picking.ParentOrder.UID, QueryType.SalesPacking, pickingUID);
+
+      //quitar despues de pruebas
+      //PackingDto dto = GetPackagingByPicking(pickingUID);
+
+      return Adapters.PackagingMapper.MapPackagingHolder(order, pickingUID);
+    }
 
 
     public PackageType GetPackageTypeById(int packageTypeId) {
@@ -83,7 +99,24 @@ namespace Empiria.Trade.Packaging.UseCases {
       
       var builder = new PackagingBuilder();
       return builder.GetPackagedForItemList(orderUID);
+    }
 
+
+    static public PackingDto GetPackagingByPicking(string pickingUID) {
+
+      //PackingEntry packaging = PackagingBuilder.GetPackagingByPicking(pickingUID);
+
+      //--------------------------
+
+      FixedList<PackagingEntry> packagingEntries = PackagingData.GetPackagingsByPicking(pickingUID);
+      
+      //OMS_Packaging
+      FixedList<PackagedForItem> packagesForItems = PackingHelper.GetPackagesByPicking(pickingUID, packagingEntries);
+
+      FixedList<MissingItem> missingItems = PackingHelper.GetMissingItemsByPicking(pickingUID, packagesForItems);
+
+      //return Core.PackagingMapper.MapPackingDto(packaging);
+      return new PackingDto();
     }
 
 
@@ -99,8 +132,18 @@ namespace Empiria.Trade.Packaging.UseCases {
 
       packagingOrder.Save();
 
-      var usecases = SalesOrderUseCases.UseCaseInteractor();
-      return usecases.GetPackagingHolder(pickingUID);
+      return GetPackagingHolder(pickingUID);
+    }
+
+
+    public FixedList<ISalesOrderDto> SearchPickingOrders(SearchOrderFields fields) {
+      Assertion.Require(fields, "fields");
+
+      var orderHelper = new SalesOrderHelper(fields);
+
+      FixedList<SalesOrder> salesOrders = orderHelper.GetOrdersToPacking();
+
+      return Adapters.PackagingMapper.MapPickingDescriptors(salesOrders);
     }
 
 
@@ -116,15 +159,14 @@ namespace Empiria.Trade.Packaging.UseCases {
 
       packagingEntry.Save();
 
-      var usecases = SalesOrderUseCases.UseCaseInteractor();
-      return usecases.GetPackagingHolder(pickingUID);
+      return GetPackagingHolder(pickingUID);
     }
 
 
     public ISalesOrderDto UpdatePickingEntry(string pickingUID) {
       //TODO PICKING UPDATE
-      var usecases = SalesOrderUseCases.UseCaseInteractor();
-      return usecases.GetPackagingHolder(pickingUID);
+
+      return GetPackagingHolder(pickingUID);
     }
 
 
@@ -134,8 +176,7 @@ namespace Empiria.Trade.Packaging.UseCases {
 
       data.DeletePackingItem(orderPackingUID);
 
-      var usecases = SalesOrderUseCases.UseCaseInteractor();
-      return usecases.GetPackagingHolder(pickingUID);
+      return GetPackagingHolder(pickingUID);
     }
 
 
@@ -146,8 +187,7 @@ namespace Empiria.Trade.Packaging.UseCases {
 
       packagingOrder.Save();
 
-      var usecases = SalesOrderUseCases.UseCaseInteractor();
-      return usecases.GetPackagingHolder(pickingUID);
+      return GetPackagingHolder(pickingUID);
     }
 
 
@@ -158,32 +198,32 @@ namespace Empiria.Trade.Packaging.UseCases {
 
       data.DeletePackingOrderItem(packingItemEntryUID);
 
-      var usecases = SalesOrderUseCases.UseCaseInteractor();
-      return usecases.GetPackagingHolder(pickingUID);
+      return GetPackagingHolder(pickingUID);
     }
 
+
+    public ISalesOrderDto ClosePickingToSupply(string pickingUID) {
+
+      InventoryOrder picking  = InventoryOrder.Parse(pickingUID);
+
+      PackagingData.UpdatePackagingStatus(picking.Id, EntityStatus.Closed);
+
+      var order = SalesOrderUseCases.ApplySalesOrderToShipping(picking.ParentOrder.UID);
+
+      return GetPackagingHolder(pickingUID);
+    }
 
     #endregion Use cases
 
 
     #region Private methods
 
-
     private PackingDto GetPackaging(string orderUid, string pickingUID = "") {
 
       var builder = new PackagingBuilder();
       var packaging = builder.GetPackagingEntriesWithItemsByOrder(orderUid, pickingUID);
       
-      return PackagingMapper.MapPackingDto(packaging);
-    }
-
-
-    private ISalesOrderDto GetSalesOrder(string orderUID) {
-
-      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
-
-        return usecases.GetSalesOrder(orderUID, QueryType.SalesPacking);
-      }
+      return Core.PackagingMapper.MapPackingDto(packaging);
     }
 
     #endregion Private methods

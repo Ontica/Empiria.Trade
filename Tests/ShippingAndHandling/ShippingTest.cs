@@ -242,8 +242,7 @@ namespace Empiria.Trade.Tests {
 
       ShippingFieldsQuery query = new ShippingFieldsQuery {
         Orders = new[] {
-                    "251dc352-f05e-4656-ad0e-46c60a035cdd",
-                    "7bbee1de-4af0-42c0-994f-90ccaf71fa54"
+                    "ae0ca813-2c21-4b3b-b8d9-7a7c0054f1db"
                 }
       };
 
@@ -275,7 +274,7 @@ namespace Empiria.Trade.Tests {
       var usecases = ShippingUseCases.UseCaseInteractor();
 
       ShippingDto sut = usecases.GetShippingOrder(
-        "ffffggr4-d9da-400d-86a9-93851da77777", ShippingQueryType.Shipping);
+        "3b7289ca-42a2-46e3-ae57-eb170f400282", ShippingQueryType.Shipping);
 
       Assert.NotNull(sut);
     }

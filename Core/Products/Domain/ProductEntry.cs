@@ -337,13 +337,13 @@ namespace Empiria.Trade.Products {
     }
 
 
-    public decimal GetPackingSmallBagStockByInventoryUnit(FixedList<InventoryStockEntry> stockByProductUnit,
-                                       ProductUnit inventoryUnit) {
-      var bag = this.PackagingSize;
-      var smallBag = this.PackingSmallBag;
-      var quantity = stockByProductUnit.Sum(x => x.Stock);
+    public decimal GetPackingSmallBagStockByInventoryUnit(decimal stockByProductUnit,
+                                       ProductUnit productUnit) {
+      var bag = this.PackagingSize; // unidades por caja
+      var smallBag = this.PackingSmallBag; //unidades por empaque
+      var quantity = stockByProductUnit;
 
-      if (inventoryUnit.Name == "Caja" || inventoryUnit.Name == "Kilogramo") {
+      if (productUnit.Name == "Caja" || productUnit.Name == "Kilogramo") {
 
         if (bag == smallBag) {
           
@@ -358,7 +358,7 @@ namespace Empiria.Trade.Products {
         }
       }
 
-      if (inventoryUnit.Name == "Pieza") {
+      if (productUnit.Name == "Pieza") {
 
         var cantidadEmpaques = Math.Truncate(quantity / smallBag);
         var unidadBase = quantity - (cantidadEmpaques * smallBag);

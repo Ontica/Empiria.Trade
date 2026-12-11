@@ -35,12 +35,22 @@ namespace Empiria.Trade.Core
 
     #region Public methods
 
-    public PackingEntry GetPackagingEntriesWithItemsByOrder(string orderUID, string pickingOrderUID = "") {
+    static public PackingEntry GetPackagingByPicking(string pickingUID) {
+
+      //OMS_Packaging
+      FixedList<PackagingEntry> packagingEntries = PackagingData.GetPackagingsByPicking(pickingUID);
+
+      //return MergePackagesIntoPackingEntry(orderUID, packagingEntries, pickingOrderUID);
+      return new PackingEntry();
+    }
+
+
+    public PackingEntry GetPackagingEntriesWithItemsByOrder(string orderUID, string pickingUID = "") {
       
       //OMS_Packaging
-      FixedList<PackagingEntry> packagingEntries = PackagingData.GetPackagingEntriesByOrder(orderUID);
+      FixedList<PackagingEntry> packagingEntries = PackagingData.GetPackagingEntriesByOrder(orderUID, pickingUID);
 
-      return MergePackagesIntoPackingEntry(orderUID, packagingEntries, pickingOrderUID);
+      return MergePackagesIntoPackingEntry(orderUID, packagingEntries, pickingUID);
     }
 
 
@@ -104,17 +114,18 @@ namespace Empiria.Trade.Core
 
     private PackingEntry MergePackagesIntoPackingEntry(string orderUID,
                                 FixedList<PackagingEntry> packagingEntries,
-                                string pickingOrderUID = "") {
+                                string pickingUID = "") {
 
       var helper = new PackingHelper();
 
       //OMS_Packaging
-      FixedList<PackagedForItem> packagesForItems = helper.GetPackagesByOrder(orderUID, packagingEntries);
+      FixedList<PackagedForItem> packagesForItems = helper.GetPackagesByOrder(orderUID,
+                                                     packagingEntries, pickingUID);
 
       FixedList<MissingItem> missingItems = helper.GetMissingItems(
-        orderUID, packagesForItems);
+        orderUID, packagesForItems, pickingUID);
 
-      PickingData pickingData = GetPickingData(orderUID, pickingOrderUID);
+      PickingData pickingData = GetPickingData(orderUID, pickingUID);
 
       PackagedData packingData = helper.GetPackingData(orderUID, packagesForItems);
 
@@ -128,13 +139,13 @@ namespace Empiria.Trade.Core
     }
 
 
-    private PickingData GetPickingData(string orderUID, string pickingOrderUID = "") {
+    private PickingData GetPickingData(string orderUID, string pickingUID = "") {
 
       SalesOrder order = SalesOrder.Parse(orderUID);
       //ACTUALMENTE EXISTE SOLO UNA ORDEN DE INVENTARIO PARA PICKING
       //TODO V2 CARGAR ARRAY DE ORDENES DE INVENTARIO PARA PICKING
 
-      var inventoryOrders = InventoryOrder.GetInventoryOrdersByParent(order.Id, pickingOrderUID);
+      var inventoryOrders = InventoryOrder.GetInventoryOrdersByParent(order.Id, pickingUID);
 
       if (inventoryOrders.Count == 0) {
         return new PickingData();
