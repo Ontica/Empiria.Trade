@@ -12,6 +12,7 @@ using Empiria.Locations;
 using Empiria.Orders;
 
 using Empiria.Financial;
+using System.Collections.Generic;
 
 namespace Empiria.Trade.Core {
 
@@ -59,6 +60,10 @@ namespace Empiria.Trade.Core {
       }
     }
 
+
+    public List<InventoryOrderItem> InventoryItems {
+      get; set;
+    } = new List<InventoryOrderItem>();
 
     #endregion Properties
 
@@ -115,7 +120,7 @@ namespace Empiria.Trade.Core {
     #region Helpers
 
     private void DeleteItems() {
-      
+
       foreach (var item in base.GetItems<InventoryOrderItem>()) {
         Items.Remove(item);
         item.Save();

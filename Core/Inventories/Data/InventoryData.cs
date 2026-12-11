@@ -19,11 +19,47 @@ namespace Empiria.Trade.Core {
   /// <summary>Provides data read methods for inventory.</summary>
   public class InventoryData {
 
+    static public void DeleteEntryByInventoryOrder(int orderId) {
+
+      string sql = $"UPDATE OMS_Inventory_Entries " +
+                   $"SET Inv_Entry_Status = 'X' " +
+                   $"WHERE Inv_Entry_Order_Id = {orderId} ";
+
+      var dataOperation = DataOperation.Parse(sql);
+
+      DataWriter.Execute(dataOperation);
+    }
+
+
+    static public void DeleteEntryByInventoryOrderItem(int orderId, int orderItemId) {
+
+      string sql = $"UPDATE OMS_Inventory_Entries " +
+                   $"SET Inv_Entry_Status = 'X' " +
+                   $"WHERE Inv_Entry_Order_Id = {orderId} " +
+                   $"AND Inv_Entry_Order_Item_Id = {orderItemId}";
+
+      var dataOperation = DataOperation.Parse(sql);
+
+      DataWriter.Execute(dataOperation);
+    }
+
+
     static public FixedList<InventoryOrderItem> SearchMaxOrderItemPosition(InventoryOrder order) {
 
       var sql = $"SELECT TOP 1 * FROM OMS_Order_Items WHERE " +
                 $"Order_Item_Status <> 'X' AND Order_Item_Order_Id = {order.Id} " +
                 $"ORDER BY Order_Item_Position DESC";
+
+      var op = DataOperation.Parse(sql);
+
+      return DataReader.GetFixedList<InventoryOrderItem>(op);
+    }
+
+
+    static public FixedList<InventoryOrderItem> GetInventoryItemsByInventoryOrder(InventoryOrder order) {
+
+      var sql = $"SELECT * FROM OMS_Order_Items WHERE " +
+                $"Order_Item_Status <> 'X' AND Order_Item_Order_Id = {order.Id} ";
 
       var op = DataOperation.Parse(sql);
 

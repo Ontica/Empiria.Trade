@@ -8,12 +8,15 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 using Empiria.Locations;
+using Empiria.Measurement;
 using Empiria.Orders;
-
+using Empiria.Products;
+using Empiria.Trade.Core.Inventories.Adapters;
 using Empiria.Trade.Products;
 
 namespace Empiria.Trade.Core {
@@ -105,72 +108,160 @@ namespace Empiria.Trade.Core {
 
 
     static public void GenerateInventoryOrdersForSale(SalesOrder order,
-                                                      FixedList<SalesOrderItem> items,
+                                                      FixedList<SalesOrderItem> orderItems,
                                                       FixedList<InventoryStockEntry> inventoryStocks) {
 
-      //DeleteInventoryOrdersBySalesOrder(order);
+      DeleteInventoryOrdersBySalesOrder(order);
+      
+      var warehousesOrdered = GetWarehousesOrdered(inventoryStocks);
 
-      var groupByWarehouse = inventoryStocks.GroupBy(x => x.Warehouse);
+      decimal inventoryItemsSum = 0;
+      decimal itemsSum = orderItems.Sum(x => x.Quantity);
+      
+      foreach (var warehouse in warehousesOrdered) {
 
-      foreach (var warehouse in groupByWarehouse) {
+        InventoryOrder picking = ValuateExistenceByWarehouse(warehouse, order, orderItems, inventoryStocks);
 
-        ValuateExistenceByWarehouse(warehouse.Key, order, items, inventoryStocks);
-      }
-    }
+        foreach (var item in picking.InventoryItems) {
+          item.Save();
 
+          CreateInventoryEntryByItem(picking, item);
+        }
 
-    static private void ValuateExistenceByWarehouse(Location warehouse, SalesOrder order,
-                                                    FixedList<SalesOrderItem> items,
-                                                    FixedList<InventoryStockEntry> inventoryStocks) {
-
-      InventoryOrder inventoryOrder = new InventoryOrder();
-
-      //var warehouseStock = inventoryStocks.FindAll(x => x.Warehouse == warehouse && x.Stock > 0);
-
-      //if (warehouseStock.Count > 0) {
-      //  inventoryOrder = GenerateInventoryOrderForSaleV2(order, warehouse);
-      //}
-
-      var inventoryOrdersItems = new List<InventoryOrderItem>();
-      var inventoryOrdersItemsSum = inventoryOrdersItems.Sum(x => x.Quantity);
-
-      foreach (var item in items) {
-
-        var stockByWarehouse = inventoryStocks.FindAll(x => x.ProductId == item.ProductEntry.Id &&
-                                                 x.Warehouse.Id == warehouse.Id);
-
-        if (stockByWarehouse.Count > 0) {
-
-          //SINO EXISTE ENCABEZADO, SE GENERA
-          if (inventoryOrder.Id == 0) {
-            inventoryOrder = GenerateInventoryOrderForSaleV2(order, warehouse);
-          }
+        foreach (var inventoryItem in picking.InventoryItems) {
           
-          var stockSmallBags = item.ProductEntry.GetPackingSmallBagStockByInventoryUnit(
-                                                stockByWarehouse, stockByWarehouse[0].InventoryUnit);
-
-          if (item.Quantity + inventoryOrdersItems.Sum(x => x.Quantity) < stockSmallBags) {
-
-            InventoryOrderItemFields fields = InventoryOrderItemFields.CreateBaseParentOrder(inventoryOrder,
-                                                                        item, stockByWarehouse[0]);
-            
-            var itemType = OrderItemType.InventoryOrderItemType;
-
-            InventoryOrderItem inventoryItem = new InventoryOrderItem(itemType, inventoryOrder,
-                                                                      stockByWarehouse[0].Location);
-            //inventoryItem.ProductEntry = item.ProductEntry;
-
-            inventoryItem.Update(fields);
-            inventoryItem.Save();
-            inventoryOrder.AddItem(inventoryItem);
-
-            inventoryOrdersItems.Add(inventoryItem);
-            //AddInventoryEntry(order, inventoryItem);
-          }
+          inventoryItem.ProductEntry = ProductEntry.ParseId(inventoryItem.Product.Id);
+          inventoryItemsSum += inventoryItem.ProductEntry.GetPackingSmallBagStockByInventoryUnit(
+                                                inventoryItem.Quantity, inventoryItem.ProductUnit);
+        }
+        if (inventoryItemsSum == itemsSum) {
+          break;
         }
       }
     }
 
+    static private List<Location> GetWarehousesOrdered(FixedList<InventoryStockEntry> inventoryStocks) {
+      
+      var groupByWarehouse = inventoryStocks.GroupBy(x => x.Warehouse);
+
+      List<Location> warehouses = new List<Location>();
+      foreach (var item in groupByWarehouse) {
+        warehouses.Add(item.Key);
+      }
+      return warehouses.OrderByDescending(x => x.Id).ToList();
+    }
+
+    static private InventoryOrder ValuateExistenceByWarehouse(Location warehouse, SalesOrder order,
+                                                    FixedList<SalesOrderItem> orderItems,
+                                                    FixedList<InventoryStockEntry> inventoryStocks) {
+
+      InventoryOrder inventoryOrder = new InventoryOrder();
+
+      foreach (var item in orderItems) {
+
+        decimal inventoryOrdersItemsSum = GetInventoryItemsByInventoryOrder(order.Id, item);
+
+        var stockByWarehouse = inventoryStocks.FindAll(x => x.ProductId == item.ProductEntry.Id &&
+                                                       x.Warehouse.Id == warehouse.Id && x.Stock > 0);
+
+        if (stockByWarehouse.Count > 0) {
+
+          var stockSmallBags = item.ProductEntry.GetPackingSmallBagStockByInventoryUnit(
+                                                stockByWarehouse.Sum(x=>x.Stock), stockByWarehouse[0].InventoryUnit);
+          
+          decimal itemQuantity = item.Quantity - inventoryOrdersItemsSum;
+
+          if (itemQuantity > 0 && itemQuantity <= stockSmallBags) {
+
+            decimal registroSalida = 0;
+            
+            if (warehouse.Name == "SUJETSA") {
+
+              decimal empaquesPorCaja = item.ProductEntry.PackagingSize / item.ProductEntry.PackingSmallBag;
+              registroSalida = Math.Truncate(itemQuantity / empaquesPorCaja);
+            }
+
+            if (warehouse.Name == "MINIMOS") {
+
+              registroSalida = itemQuantity;
+            }
+
+            if (warehouse.Name == "SUJEPAK") {
+              
+              registroSalida = Math.Truncate(itemQuantity * item.ProductEntry.PackingSmallBag);
+            }
+
+            if (registroSalida > 0) {
+
+              if (inventoryOrder.Id == 0) {
+                inventoryOrder = GenerateInventoryOrderForSaleV2(order, warehouse);
+              }
+
+              InventoryOrderItemFields fields = InventoryOrderItemFields.CreateBaseItemFields(inventoryOrder,
+                                                  item, registroSalida, stockByWarehouse[0]);
+
+              var itemType = OrderItemType.InventoryOrderItemType;
+
+              InventoryOrderItem inventoryItem = new InventoryOrderItem(itemType, inventoryOrder,
+                                                                        stockByWarehouse[0].Location);
+              //inventoryItem.ProductEntry = item.ProductEntry;
+
+              inventoryItem.Update(fields);
+
+              inventoryOrder.AddItem(inventoryItem);
+              inventoryOrder.InventoryItems.Add(inventoryItem);
+            }
+          }
+        }
+      }
+      return inventoryOrder;
+    }
+
+
+    static private void CreateInventoryEntryByItem(InventoryOrder order, InventoryOrderItem orderItem) {
+
+      InventoryEntryFields fields = new InventoryEntryFields();
+
+      fields.ProductUID = orderItem.Product.UID;
+      fields.LocationUID = orderItem.Location.UID;
+      fields.Quantity = orderItem.Quantity;
+      //fields.EnsureIsValid(order, orderItem);
+
+      var inventoryEntry = new InventoryEntry(InventoryEntryType.InventoryEntryItemType,
+                                              order, orderItem);
+
+      inventoryEntry.OutputEntry(fields);
+
+      inventoryEntry.Save();
+    }
+
+    static private decimal GetInventoryItemsByInventoryOrder(int orderId, SalesOrderItem item) {
+
+      var inventoryOrdersItems = new List<InventoryOrderItem>();
+
+      var inventoriesByParent = InventoryData.GetInventoryOrdersByParent(orderId);
+
+      foreach (var inventory in inventoriesByParent) {
+
+        var inventoryItems = InventoryData.GetInventoryItemsByInventoryOrder(inventory);
+
+        foreach (var inventoryItem in inventoryItems) {
+
+          inventoryOrdersItems.Add(inventoryItem);
+        }
+      }
+
+      decimal inventoryOrdersItemsSum = 0;
+
+      foreach (var invItem in inventoryOrdersItems.Where(x => x.Product.Id == item.Product.Id)) {
+
+        invItem.ProductEntry = ProductEntry.ParseId(item.Product.Id);
+        inventoryOrdersItemsSum += invItem.ProductEntry.GetPackingSmallBagStockByInventoryUnit(
+                                              invItem.Quantity, invItem.ProductUnit);
+      }
+
+      return inventoryOrdersItemsSum;
+    }
 
     private static InventoryOrderItemFields AssignInventoryOrderItemFields(
                       InventoryOrder inventoryOrder, PurchaseOrderItem item) {
@@ -227,6 +318,8 @@ namespace Empiria.Trade.Core {
       foreach (var invOrder in inventoryOrders) {
         invOrder.Delete();
         invOrder.Save();
+
+        InventoryData.DeleteEntryByInventoryOrder(invOrder.Id);
       }
     }
 

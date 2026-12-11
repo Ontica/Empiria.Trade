@@ -290,10 +290,21 @@ namespace Empiria.Trade.Core {
 
     public void OutputEntry(InventoryEntryFields fields) {
 
-      this.OutputQuantity = fields.Quantity;
       this.Product = Patcher.Patch(fields.ProductUID, this.Product);
       this.Location = Patcher.Patch(fields.LocationUID, this.Location);
-      this.OutputCost = fields.Cost;
+      this.Position = this.OrderItem.Position;
+
+      this.OriginalCurrency = this.Order.Currency.Code;
+      this.ExchangeRate = this.Order.ExchangeRate;
+      this.BaseCurrency = Currency.Default.Code;
+
+      this.Unit = this.OrderItem.ProductUnit;
+      this.ItemUnitName = this.OrderItem.ProductUnit.Name;
+
+      this.OutputQuantity = fields.Quantity;
+      this.Product = Patcher.Patch(fields.ProductUID, this.Product);
+      this.OutputCost = fields.Quantity * this.OrderItem.UnitPrice;
+      this.Status = InventoryStatus.Activo;
     }
 
 

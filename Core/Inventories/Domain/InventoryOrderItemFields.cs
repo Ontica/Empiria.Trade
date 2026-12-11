@@ -41,8 +41,9 @@ namespace Empiria.Trade.Core {
     }
 
 
-    static public InventoryOrderItemFields CreateBaseParentOrder(InventoryOrder inventoryOrder,
+    static public InventoryOrderItemFields CreateBaseItemFields(InventoryOrder inventoryOrder,
                                                                 SalesOrderItem item,
+                                                                decimal registroSalida,
                                                                 InventoryStockEntry inventoryStockEntry) {
 
       var maxOrderItem = InventoryData.SearchMaxOrderItemPosition(inventoryOrder);
@@ -55,7 +56,7 @@ namespace Empiria.Trade.Core {
         ProductUID = item.Product.UID,
         Description = item.Product.Description,
         ProductUnitUID = inventoryStockEntry.InventoryUnit.UID,
-        Quantity = item.Quantity,
+        Quantity = registroSalida,
         UnitPrice = item.UnitPrice,
       };
     }
