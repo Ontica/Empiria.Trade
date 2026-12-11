@@ -64,7 +64,7 @@ namespace Empiria.Trade.Sales.UseCases {
           break;
       }
 
-      //InventoryOrderUseCases.GenerateInventoryOrdersForSale(order, order.SalesOrderItems);
+      InventoryOrderUseCases.GenerateInventoryOrdersForSale(order, order.SalesOrderItems);
 
       return SalesOrderMapper.Map(order);
     }
@@ -129,20 +129,17 @@ namespace Empiria.Trade.Sales.UseCases {
     }
 
 
-    public ISalesOrderDto GetPackagingHolder(string pickingUID) {
+    static public SalesOrder GetOrder(string orderUID, QueryType queryType, string pickingUID = "") {
 
-      var queryType = QueryType.SalesPacking;
-
-      InventoryOrder picking = InventoryOrder.Parse(pickingUID);
-
-      SalesOrder order = SalesOrder.Parse(picking.ParentOrder.Id);
+      SalesOrder order = SalesOrder.Parse(orderUID);
+      order.PickingUIDTemp = pickingUID;
 
       SetSalesOrderDefaultValues(order, queryType);
 
       order.GetItemsAndOrderTotal();
       order.SetOrderActions(queryType);
 
-      return SalesOrderMapper.MapPackagingHolder(order, pickingUID);
+      return order;
     }
 
 
@@ -206,18 +203,6 @@ namespace Empiria.Trade.Sales.UseCases {
 
       return SalesOrderMapper.Map(order);
     }
-
-
-    public FixedList<ISalesOrderDto> SearchPickingOrders(SearchOrderFields fields) {
-      Assertion.Require(fields, "fields");
-
-      var helper = new SalesOrderHelper(fields);
-
-      FixedList<SalesOrder> salesOrders = helper.GetOrdersToPacking();
-
-      return SearchSealesOrderMapper.MapPickingDescriptors(salesOrders);
-    }
-
 
 
     public SearchSalesOrderDto SearchSalesOrders(SearchOrderFields fields) {
@@ -332,7 +317,7 @@ namespace Empiria.Trade.Sales.UseCases {
       Assertion.Require(orderUID, "orderUID");
 
       var order = SalesOrder.Parse(orderUID);
-      
+
       SetSalesOrderDefaultValues(order, QueryType.SalesPacking);
 
       order.GetItemsAndOrderTotal();
@@ -344,6 +329,33 @@ namespace Empiria.Trade.Sales.UseCases {
       order.Supply();
 
       return SalesOrderMapper.Map(order);
+    }
+
+
+    static public SalesOrder ApplySalesOrderToShipping(string orderUID) {
+
+      Assertion.Require(orderUID, "orderUID");
+
+      var order = SalesOrder.Parse(orderUID);
+
+      var packagings = PackagingData.GetPackagingEntriesByOrder(order.UID);
+
+      var closedPackagings = packagings.Where(x => x.Status == EntityStatus.Closed).Count();
+
+      if (closedPackagings == packagings.Count()) {
+        
+        SetSalesOrderDefaultValues(order, QueryType.SalesPacking);
+
+        order.GetItemsAndOrderTotal();
+
+        Assertion.Require(order.SalesOrderProcessStatus == OrderStatus.Packing.ToString(),
+                            $"It is only possible to Supply orders in the Packing status, " +
+                            $"your order status is: {OrderStatus.Packing.ToString()}");
+
+        order.Supply();
+      }
+
+      return order;
     }
 
 
@@ -411,13 +423,13 @@ namespace Empiria.Trade.Sales.UseCases {
 
 
     private SalesOrder InitializeSalesOrder(SalesOrderFields fields) {
-      
+
       var orderType = OrderType.SalesOrder;
 
       fields.MapToOrderFields(orderType);
 
       if (fields.UID.Length > 0) {
-        
+
         SalesOrder order = SalesOrder.Parse(fields.UID);
         order.Update(fields);
         return order;
@@ -455,10 +467,10 @@ namespace Empiria.Trade.Sales.UseCases {
     }
 
 
-    private void SetSalesOrderDefaultValues(SalesOrder order, QueryType queryType) {
-      
+    static private void SetSalesOrderDefaultValues(SalesOrder order, QueryType queryType) {
+
       order.OrderQueryType = queryType;
-      
+
       order.Customer = order.Beneficiary;
       order.GetCustomerContact();
       order.GetCustomerAddress();

@@ -144,7 +144,7 @@ namespace Empiria.Trade.Inventory.UseCases {
       order.RemoveItem(item);
       item.Save();
 
-      InventoryOrderData.DeleteEntry(order.Id, item.Id);
+      InventoryData.DeleteEntryByInventoryOrderItem(order.Id, item.Id);
 
       return GetInventoryOrder(orderUID);
     }
@@ -154,6 +154,8 @@ namespace Empiria.Trade.Inventory.UseCases {
                                                       FixedList<SalesOrderItem> items) {
 
       FixedList<InventoryStockEntry> inventoryStocks = InventoryBuilder.GetInventoryStockForItems(items);
+
+      inventoryStocks = inventoryStocks.Where(x=>x.InventoryUnit.Name != "Pieza").ToFixedList();
 
       InventoryBuilder.GenerateInventoryOrdersForSale(order, items, inventoryStocks);
     }

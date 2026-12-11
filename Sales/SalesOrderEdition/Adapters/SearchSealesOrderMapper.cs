@@ -36,19 +36,6 @@ namespace Empiria.Trade.Sales.Adapters {
       };
     }
 
-
-    static internal FixedList<ISalesOrderDto> MapPickingDescriptors(FixedList<SalesOrder> salesOrders) {
-
-      List<ISalesOrderDto> returnedPickings = new List<ISalesOrderDto>();
-      foreach (var order in salesOrders) {
-
-        FixedList<ISalesOrderDto> pickings = SalesOrderMapper.GetPickingsForOrder(order.OrderUID);
-        returnedPickings.AddRange(pickings);
-      }
-
-      return new FixedList<ISalesOrderDto>(returnedPickings);
-    }
-
     #endregion Public methods
 
     #region Private methods

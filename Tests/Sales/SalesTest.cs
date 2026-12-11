@@ -43,22 +43,11 @@ namespace Empiria.Trade.Tests.Sales {
 
 
     [Fact]
-    public void GetPackagingHolder() {
-
-      var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
-
-      var sut = salesOrderUseCase.GetPackagingHolder("2ffc8db7-5ec2-4d77-91d1-262b6cd1d6b4");
-
-      Assert.NotNull(sut);
-    }
-
-
-    [Fact]
     public void GetSalesOrderByUID() {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
 
-      var sut = salesOrderUseCase.GetSalesOrder("ebade438-3b96-40bf-8a2a-20b74291fb64", QueryType.Sales);
+      var sut = salesOrderUseCase.GetSalesOrder("e40649e1-d3d8-4e5b-a948-6910eaa8f3af", QueryType.Sales);
 
       Assert.NotNull(sut);
     }
@@ -149,27 +138,6 @@ namespace Empiria.Trade.Tests.Sales {
       SearchSalesOrderDto salesOrders = usecases.SearchSalesOrders(fields);
 
       Assert.NotNull(salesOrders);
-    }
-
-
-    [Fact]
-    public void SearchPickingsForSalesOrderTest() {
-
-      var fields = new SearchOrderFields {
-        CustomerUID = "",
-        QueryType = QueryType.SalesPacking,
-        //Keywords = "",
-        //FromDate = new DateTime(2026,9,5),
-        //ToDate = new DateTime(2026, 9, 11),
-        //Status = OrderStatus.Shipping,
-        //ShippingMethod = ShippingMethods.RutaLocal
-      };
-
-      var usecases = SalesOrderUseCases.UseCaseInteractor();
-
-      FixedList<ISalesOrderDto> sut = usecases.SearchPickingOrders(fields);
-
-      Assert.NotNull(sut);
     }
 
 

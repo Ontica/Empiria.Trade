@@ -34,20 +34,7 @@ namespace Empiria.Trade.Sales.Adapters {
         CustomerCredit = MapCustomerCredit(order),
         Packing = GetPacking(order.UID),
         Shipping = GetShipping(order.UID),// lista de shippings
-        Pickings = GetPickingsForOrder(order.UID),
-        Actions = TransactionActionsMapper.Map(order.Actions),
-      };
-
-      return dto;
-    }
-
-
-    static public ISalesOrderDto MapPackagingHolder(SalesOrder order, string pickingUID) {
-
-      var dto = new PackagingHolderDto {
-        OrderData = MapDataDto(order),
-        Items = MapSalesOrderItems(order.SalesOrderItems),
-        Packing = GetPackingForOrder(order.UID, pickingUID),
+        Pickings = Packaging.Adapters.PackagingMapper.GetPickingsForOrder(order.UID),
         Actions = TransactionActionsMapper.Map(order.Actions),
       };
 
@@ -132,7 +119,7 @@ namespace Empiria.Trade.Sales.Adapters {
 
     #region Private methods
 
-    private static OrderDataDto MapDataDto(SalesOrder order) {
+    static public OrderDataDto MapDataDto(SalesOrder order) {
 
       var dto = new OrderDataDto {
         UID = order.UID == string.Empty ? order.OrderUID : order.UID,
@@ -159,10 +146,12 @@ namespace Empiria.Trade.Sales.Adapters {
       return dto;
     }
 
+
     private static ContactDto MapCustomer(Party customer) {
 
       return PartyMapper.MapToCustomer(customer);
     }
+
 
     //TODO PARA QUE LO UTILIZA EL FRONT
     private static AuthorizationDto MapAuthorizationDto(SalesOrder order) {
@@ -176,6 +165,7 @@ namespace Empiria.Trade.Sales.Adapters {
       return dto;
     }
 
+
     private static ShippingEntryDto GetShipping(string orderUID) {
 
       if (orderUID == "") {
@@ -187,6 +177,7 @@ namespace Empiria.Trade.Sales.Adapters {
 
       return new ShippingEntryDto();
     }
+
 
     private static IShippingAndHandling GetPacking(string orderUID) {
       if (orderUID == "") {
@@ -208,41 +199,6 @@ namespace Empiria.Trade.Sales.Adapters {
     }
 
 
-    static public FixedList<ISalesOrderDto> GetPickingsForOrder(string orderUID) {
-
-      if (orderUID == string.Empty) {
-        return new FixedList<ISalesOrderDto>();
-      }
-
-      var order = SalesOrder.Parse(orderUID);
-
-      var inventoryOrders = InventoryOrder.GetInventoryOrdersByParent(order.Id);
-
-      List<ISalesOrderDto> returnedPickings = new List<ISalesOrderDto>();
-
-      foreach (var inventoryOrder in inventoryOrders) {
-
-        var dto = new BaseSalesOrderPackingDto {
-          UID = order.OrderUID,
-          PickingUID = inventoryOrder.UID,
-          OrderUID = order.OrderUID,
-          OrderNumber = order.OrderNo,
-          PickingNumber = inventoryOrder.OrderNo,
-          //Weight = GetWeightTotalPackageByOrder(order),
-          //TotalPackages = GetTotalPackageByOrder(order),
-          OrderTime = order.PostingTime,
-          CustomerName = order.Beneficiary.Name,
-          SalesAgentName = order.Responsible.Name,
-          SupplierName = order.Provider.Name,
-          OrderTotal = order.OrderTotal,
-          StatusName = EnumExtensions.GetPackingStatusName(order.SalesOrderProcessStatus.ToString())
-        };
-        returnedPickings.Add(dto);
-      }
-      return returnedPickings.ToFixedList();
-    }
-
-
     private static CustomerCreditDto MapCustomerCredit(SalesOrder order) {
 
       var dto = new CustomerCreditDto {
@@ -254,13 +210,14 @@ namespace Empiria.Trade.Sales.Adapters {
       return dto;
     }
 
+
     static private decimal GetCustomerTotalDebits(int customerId) {
       var moneyAccountUseCase = MoneyAccountUseCases.UseCaseInteractor();
 
       return moneyAccountUseCase.GetMoneyAccountTotalDebits(customerId);
     }
 
-    static private FixedList<SalesOrderItemDto> MapSalesOrderItems(
+    static public FixedList<SalesOrderItemDto> MapSalesOrderItems(
                         FixedList<SalesOrderItem> salesOrderItems) {
 
       List<SalesOrderItemDto> salesOrderItemsList = new List<SalesOrderItemDto>();
@@ -272,6 +229,7 @@ namespace Empiria.Trade.Sales.Adapters {
       return salesOrderItemsList.ToFixedList();
     }
 
+
     static private decimal GetCustomerTotalDebt(int customerId) {
 
       var moneyAccountUseCase = MoneyAccountUseCases.UseCaseInteractor();
@@ -279,11 +237,13 @@ namespace Empiria.Trade.Sales.Adapters {
       return moneyAccountUseCase.GetMoneyAccountTotalDebt(customerId);
     }
 
+
     static private decimal GetCusomerCreditLimit(int customerId) {
       var moneyAccountUseCases = MoneyAccountUseCases.UseCaseInteractor();
 
       return moneyAccountUseCases.GetMoneyAccountCreditLimit(customerId);
     }
+
 
     static private FixedList<CreditTransactionDto> GetCreditTransactions(int customerId) {
       var moneyAccountUseCase = MoneyAccountUseCases.UseCaseInteractor();

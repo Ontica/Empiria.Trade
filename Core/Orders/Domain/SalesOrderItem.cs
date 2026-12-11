@@ -173,7 +173,7 @@ namespace Empiria.Trade.Core {
       var product = ProductEntry.Parse(ItemFields.VendorProductUID);
 
       ItemFields.ProductUID = product.UID;
-      ItemFields.ProductUnitUID = product.BaseUnit.UID;
+      ItemFields.ProductUnitUID = "2356A9C9-4E73-412B-84C7-4F975FE4FE6A"; //product.BaseUnit.UID;
       ItemFields.Discount = ItemFields.Discount1;
       //ItemFields.LocationUID = TODO OBTENER LOCALIZACION DE PRODUCTO ASIGNADO A ORDERITEM
       base.Update(ItemFields);

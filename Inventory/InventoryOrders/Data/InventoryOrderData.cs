@@ -68,19 +68,6 @@ namespace Empiria.Trade.Inventory.Data {
 
     #region Methods - inventory entry
 
-    internal static void DeleteEntry(int orderId, int orderItemId) {
-
-      string sql = $"UPDATE OMS_Inventory_Entries " +
-                   $"SET Inv_Entry_Status = 'X' " +
-                   $"WHERE Inv_Entry_Order_Id = {orderId} AND " +
-                   $"Inv_Entry_Order_Item_Id = {orderItemId}";
-
-      var dataOperation = DataOperation.Parse(sql);
-
-      DataWriter.Execute(dataOperation);
-    }
-
-
     internal static void DeleteEntryStatus(int orderId, int orderItemId,
                                            int inventoryEntryId, InventoryStatus status) {
 

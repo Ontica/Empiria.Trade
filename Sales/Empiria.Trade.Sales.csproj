@@ -75,7 +75,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="SalesOrderEdition\Data\" />
-    <Folder Include="ShippingAndHandling\Packaging\Adapters\" />
     <Folder Include="ShippingAndHandling\Packaging\Data\" />
     <Folder Include="ShippingAndHandling\Packaging\Domain\" />
   </ItemGroup>

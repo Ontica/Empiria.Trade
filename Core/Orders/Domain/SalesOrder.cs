@@ -254,6 +254,11 @@ namespace Empiria.Trade.Core {
       get; set;
     }
 
+
+    public string PickingUIDTemp {
+      get; set;
+    } = string.Empty;
+
     #endregion
 
     #region Public methods
