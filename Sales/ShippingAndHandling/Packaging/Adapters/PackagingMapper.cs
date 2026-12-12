@@ -74,6 +74,20 @@ namespace Empiria.Trade.Packaging.Adapters {
     }
 
 
+    static public ISalesOrderDto MapPackagingHolderForPicking(SalesOrder order, PackingEntry packaging) {
+
+      var dto = new PackagingHolderDto {
+        OrderData = SalesOrderMapper.MapDataDto(order),
+        Items = SalesOrderMapper.MapSalesOrderItems(order.SalesOrderItems),
+        Packing = Core.PackagingMapper.MapPackingDto(packaging),
+        //Packing = PackagingUseCases.GetPackagingByPicking(pickingUID),
+        Actions = TransactionActionsMapper.Map(order.Actions),
+      };
+
+      return dto;
+    }
+
+
     static internal FixedList<ISalesOrderDto> MapPickingDescriptors(FixedList<SalesOrder> salesOrders) {
 
       List<ISalesOrderDto> returnedPickings = new List<ISalesOrderDto>();

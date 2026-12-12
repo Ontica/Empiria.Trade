@@ -9,6 +9,7 @@
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
 using System;
+using System.Linq;
 using Empiria.Services;
 using Empiria.StateEnums;
 using Empiria.Trade.Core;
@@ -42,20 +43,21 @@ namespace Empiria.Trade.Packaging.UseCases {
 
     public ISalesOrderDto GetPackagingHolder(string pickingUID) {
 
+      PackingEntry packingEntry = GetPackagingByPicking(pickingUID);
+
       InventoryOrder picking = InventoryOrder.Parse(pickingUID);
 
       SalesOrder order = SalesOrderUseCases.GetOrder(picking.ParentOrder.UID, QueryType.SalesPacking, pickingUID);
 
-      //quitar despues de pruebas
-      //PackingDto dto = GetPackagingByPicking(pickingUID);
+      //return Adapters.PackagingMapper.MapPackagingHolder(order, pickingUID);
 
-      return Adapters.PackagingMapper.MapPackagingHolder(order, pickingUID);
+      return Adapters.PackagingMapper.MapPackagingHolderForPicking(order, packingEntry);
     }
 
 
     public PackageType GetPackageTypeById(int packageTypeId) {
-      var helper = new PackingHelper();
-      PackageType packageType = helper.GetPackageTypeById(packageTypeId);
+      
+      PackageType packageType = PackingHelper.GetPackageTypeById(packageTypeId);
 
       return packageType;
     }
@@ -102,21 +104,30 @@ namespace Empiria.Trade.Packaging.UseCases {
     }
 
 
-    static public PackingDto GetPackagingByPicking(string pickingUID) {
+    static public PackingEntry GetPackagingByPicking(string pickingUID) {
 
-      //PackingEntry packaging = PackagingBuilder.GetPackagingByPicking(pickingUID);
+      PickingData pickingData = PackingHelper.GetPickingData(pickingUID);
 
-      //--------------------------
-
-      FixedList<PackagingEntry> packagingEntries = PackagingData.GetPackagingsByPicking(pickingUID);
+      FixedList<PackagingEntry> packagings = PackagingData.GetPackagingsByPicking(pickingUID);
       
-      //OMS_Packaging
-      FixedList<PackagedForItem> packagesForItems = PackingHelper.GetPackagesByPicking(pickingUID, packagingEntries);
+      //OMS_Packaging with items
+      FixedList<PackagedForItem> packagesByPicking = PackingHelper.GetPackagingWithItemsByPicking(pickingUID,
+                                                                                                 packagings);
 
-      FixedList<MissingItem> missingItems = PackingHelper.GetMissingItemsByPicking(pickingUID, packagesForItems);
+      PackagedData packingData = PackingHelper.GetPackingData(pickingData.OrderUID, packagesByPicking);
+
+      FixedList<MissingItem> missingItems = PackingHelper.GetMissingItemsByPicking(pickingUID,
+                                                                                   packagesByPicking);
 
       //return Core.PackagingMapper.MapPackingDto(packaging);
-      return new PackingDto();
+      //return new PackingDto();
+
+      return new PackingEntry {
+        PickingData = pickingData,
+        Data = packingData,
+        PackagedItems = packagesByPicking,
+        MissingItems = missingItems,
+      };
     }
 
 

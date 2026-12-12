@@ -132,7 +132,7 @@ namespace Empiria.Trade.Core {
       int orderId = SalesOrder.Parse(orderUid).Id;
 
       string sql = $"SELECT Order_Item_Order_Id, Order_Item_Id, Order_Item_UID, " +
-                   $"Order_Item_Product_Id, Order_Item_Qty " +
+                   $"Order_Item_Product_Unit_Id, Order_Item_Product_Id, Order_Item_Qty " +
                    $"FROM OMS_Order_Items WHERE Order_Item_Status = 'A' AND Order_Item_Order_Id = {orderId}";
 
       var dataOperation = DataOperation.Parse(sql);
@@ -236,6 +236,12 @@ namespace Empiria.Trade.Core {
 
     [DataField("Order_Item_Product_Id")]
     public int ProductId {
+      get; set;
+    }
+
+
+    [DataField("Order_Item_Product_Unit_Id")]
+    public int ProductUnitId {
       get; set;
     }
 

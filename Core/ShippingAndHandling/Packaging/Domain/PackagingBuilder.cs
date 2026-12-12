@@ -35,16 +35,6 @@ namespace Empiria.Trade.Core
 
     #region Public methods
 
-    static public PackingEntry GetPackagingByPicking(string pickingUID) {
-
-      //OMS_Packaging
-      FixedList<PackagingEntry> packagingEntries = PackagingData.GetPackagingsByPicking(pickingUID);
-
-      //return MergePackagesIntoPackingEntry(orderUID, packagingEntries, pickingOrderUID);
-      return new PackingEntry();
-    }
-
-
     public PackingEntry GetPackagingEntriesWithItemsByOrder(string orderUID, string pickingUID = "") {
       
       //OMS_Packaging
@@ -60,7 +50,7 @@ namespace Empiria.Trade.Core
 
       FixedList<PackagedForItem> packagesForItems = GetPackagedForItemList(orderUID);
 
-      PackagedData packingData = helper.GetPackingData(orderUID, packagesForItems);
+      PackagedData packingData = PackingHelper.GetPackingData(orderUID, packagesForItems);
 
       return packingData;
     }
@@ -127,7 +117,7 @@ namespace Empiria.Trade.Core
 
       PickingData pickingData = GetPickingData(orderUID, pickingUID);
 
-      PackagedData packingData = helper.GetPackingData(orderUID, packagesForItems);
+      PackagedData packingData = PackingHelper.GetPackingData(orderUID, packagesForItems);
 
       var packingEntry = new PackingEntry();
       packingEntry.PickingData = pickingData;

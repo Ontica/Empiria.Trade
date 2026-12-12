@@ -140,6 +140,7 @@ namespace Empiria.Trade.Core {
       }
     }
 
+
     static private List<Location> GetWarehousesOrdered(FixedList<InventoryStockEntry> inventoryStocks) {
       
       var groupByWarehouse = inventoryStocks.GroupBy(x => x.Warehouse);
@@ -150,6 +151,7 @@ namespace Empiria.Trade.Core {
       }
       return warehouses.OrderByDescending(x => x.Id).ToList();
     }
+
 
     static private InventoryOrder ValuateExistenceByWarehouse(Location warehouse, SalesOrder order,
                                                     FixedList<SalesOrderItem> orderItems,

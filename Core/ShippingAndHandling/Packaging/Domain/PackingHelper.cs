@@ -28,11 +28,67 @@ namespace Empiria.Trade.Core {
     static public FixedList<MissingItem> GetMissingItemsByPicking(string pickingUID,
                                         FixedList<PackagedForItem> packagesForItems) {
 
-      var picking = InventoryOrder.Parse(pickingUID);
+      var data = new PackagingData();
+
+      InventoryOrder picking = InventoryOrder.Parse(pickingUID);
+      
+      var orderItems = data.GetOrderItems(picking.ParentOrder.UID);
+
+      var packingOrderItems = packagesForItems.SelectMany(x => x.OrderItems).ToList();
+
+      var pickingItems = InventoryData.GetInventoryItemsByInventoryOrder(picking);
+
+      List<OrderItemTemp> itemsByPicking = new List<OrderItemTemp>();
+
+      foreach (var item in orderItems) {
+
+        item.PickingItemQuantity = item.Quantity;
+
+        var itemsInPackingItem = pickingItems.FindAll(x => x.Product.Id == item.ProductId);
+
+        if (itemsInPackingItem.Count > 0) {
+          item.PickingItemQuantity = itemsInPackingItem.Sum(x => x.Quantity);
+          itemsByPicking.Add(item);
+        }
+      }
+
+      if (itemsByPicking.Count > 0) {
+        orderItems = itemsByPicking.ToFixedList();
+      }
+
+      var missingItems = new List<MissingItem>();
+
+      foreach (var item in orderItems) {
+
+        var quantityOrderItems = packingOrderItems
+                                  .Where(x => x.OrderItemUID == item.OrderItemUID)
+                                  .Sum(x => x.Quantity);
+
+        if (item.PickingItemQuantity > quantityOrderItems) {
+
+          var orderItem = SalesOrderItem.Parse(item.OrderItemId);
+
+          var missing = new MissingItem();
+          missing.OrderItemUID = item.OrderItemUID;
+          missing.Quantity = item.PickingItemQuantity - quantityOrderItems;
+          missing.MergeCommonFieldsData(orderItem);
+          missing.ItemWeight = missing.Quantity * (missing.Product.Peso * missing.Product.PackingSmallBag);
+          missing.WarehouseBins = GetWarehouseBinsByPicking(item, pickingUID);
+
+          missingItems.Add(missing);
+        }
+      }
+      return missingItems.Where(x => x.WarehouseBins.Count > 0).ToFixedList();
+    }
+
+
+    public FixedList<MissingItem> GetMissingItems(string orderUid,
+                                        FixedList<PackagedForItem> packagesForItems,
+                                        string pickingOrderUID = "") {
 
       var data = new PackagingData();
 
-      FixedList<OrderItemTemp> orderItems = data.GetOrderItems(picking.ParentOrder.UID);
+      var orderItems = data.GetOrderItems(orderUid);
 
       var packingOrderItems = packagesForItems.SelectMany(x => x.OrderItems).ToList();
 
@@ -54,78 +110,12 @@ namespace Empiria.Trade.Core {
           missing.Quantity = item.Quantity - quantityOrderItems;
           missing.MergeCommonFieldsData(orderItem);
           missing.ItemWeight = missing.Quantity * (missing.Product.Peso * missing.Product.PackingSmallBag);
-          //missing.WarehouseBins = GetWarehouseBins(item);
-
-          missingItems.Add(missing);
-        }
-      }
-      return missingItems.ToFixedList();
-    }
-
-
-    public FixedList<MissingItem> GetMissingItems(string orderUid,
-                                        FixedList<PackagedForItem> packagesForItems,
-                                        string pickingOrderUID = "") {
-
-      var data = new PackagingData();
-
-      var orderItems = data.GetOrderItems(orderUid);
-
-      var packingOrderItems = packagesForItems.SelectMany(x => x.OrderItems).ToList();
-
-      InventoryOrder picking = new InventoryOrder();
-
-      if (pickingOrderUID != string.Empty) {
-
-        picking = InventoryOrder.Parse(pickingOrderUID);
-
-        var pickingItems = InventoryData.GetInventoryItemsByInventoryOrder(picking);
-
-        List<OrderItemTemp> itemsByPicking = new List<OrderItemTemp>();
-
-        foreach (var item in orderItems) {
-          
-          item.PickingItemQuantity = item.Quantity;
-
-          var itemsInPackingItem = pickingItems.FindAll(x => x.Product.Id == item.ProductId);
-
-          if (itemsInPackingItem.Count > 0) {
-            item.PickingItemQuantity = itemsInPackingItem.Sum(x => x.Quantity);
-            itemsByPicking.Add(item);
-          }
-        }
-        if (itemsByPicking.Count > 0) {
-          orderItems = itemsByPicking.ToFixedList();
-        }
-      }
-
-      var missingItems = new List<MissingItem>();
-
-      foreach (var item in orderItems) {
-
-        var quantityOrderItems = packingOrderItems
-                                  .Where(x => x.OrderItemUID == item.OrderItemUID)
-                                  .Sum(x => x.Quantity);
-
-        if (item.PickingItemQuantity > quantityOrderItems) {
-
-          var orderItem = SalesOrderItem.Parse(item.OrderItemId);
-
-          var missing = new MissingItem();
-
-          missing.OrderItemUID = item.OrderItemUID;
-          missing.Quantity = item.PickingItemQuantity - quantityOrderItems;
-          missing.MergeCommonFieldsData(orderItem);
-          missing.ItemWeight = missing.Quantity * (missing.Product.Peso * missing.Product.PackingSmallBag);
           missing.WarehouseBins = GetWarehouseBins(item, pickingOrderUID);
 
           missingItems.Add(missing);
         }
       }
-      if (picking.Id != 0) {
-        missingItems = missingItems.Where(x=>x.WarehouseBins.Count>0).ToList();
 
-      }
       return missingItems.ToFixedList();
     }
 
@@ -163,7 +153,7 @@ namespace Empiria.Trade.Core {
     }
 
 
-    static public FixedList<PackagedForItem> GetPackagesByPicking(string pickingUID,
+    static public FixedList<PackagedForItem> GetPackagingWithItemsByPicking(string pickingUID,
                                           FixedList<PackagingEntry> packagingEntries) {
 
       if (packagingEntries.Count == 0) {
@@ -174,18 +164,18 @@ namespace Empiria.Trade.Core {
 
       foreach (var entry in packagingEntries) {
 
-        PackageType packageType = GetPackageTypeByIdV2(entry.PackageType.Id);
+        PackageType packageType = GetPackageTypeById(entry.PackageType.Id);
 
         var package = new PackagedForItem();
         package.UID = entry.OrderPackingUID;
         package.PickingOrderUID = entry.Picking_Order.UID;
         package.OrderUID = entry.SalesOrder.UID;
         package.PackageID = entry.PackageID;
-        package.PackageTypeUID = packageType.UID;
-        package.PackageTypeName = packageType.Name;
+        package.PackageTypeUID = entry.PackageType.UID;
+        package.PackageTypeName = entry.PackageType.Name;
         package.OrderItems = GetPackingItemsV2(entry.OrderPackingId); // TODO PackingItems POR PICKING
         package.PackageWeight = package.OrderItems.Sum(x => x.ItemWeight);
-        package.PackageVolume = packageType.TotalVolume;
+        package.PackageVolume = entry.PackageType.TotalVolume;
 
         packagesList.Add(package);
       }
@@ -194,21 +184,14 @@ namespace Empiria.Trade.Core {
     }
 
 
-    static public PackageType GetPackageTypeByIdV2(int packageTypeId) {
+    static public PackageType GetPackageTypeById(int packageTypeId) {
 
       var packageType = PackageType.Parse(packageTypeId);
       return packageType;
     }
 
 
-    public PackageType GetPackageTypeById(int packageTypeId) {
-
-      var packageType = PackageType.Parse(packageTypeId);
-      return packageType;
-    }
-
-
-    public PackagedData GetPackingData(string orderUid, FixedList<PackagedForItem> packageForItemsList) {
+    static public PackagedData GetPackingData(string orderUid, FixedList<PackagedForItem> packageForItemsList) {
 
       if (packageForItemsList.Count == 0) {
         return new PackagedData();
@@ -304,23 +287,51 @@ namespace Empiria.Trade.Core {
 
     #region Private methods
 
+    static private FixedList<WarehouseBinForPacking> GetWarehouseBinsByPicking(OrderItemTemp orderItem,
+                                                                               string pickingOrderUID) {
+
+      FixedList<InventoryStockEntry> inventoryStocks =
+        CataloguesUseCases.GetInventoryStockByProduct(orderItem.ProductId)
+        .FindAll(x => x.Stock > 0);
+
+      var inventoryStocksByPicking = GetInventoryStockByPicking(pickingOrderUID, orderItem);
+
+      if (inventoryStocksByPicking.Count > 0) {
+
+        inventoryStocks = inventoryStocksByPicking;
+      }
+
+      var product = ProductEntry.ParseId(orderItem.ProductId);
+
+      var warehouseBins = new List<WarehouseBinForPacking>();
+
+      foreach (var inventoryStock in inventoryStocks) {
+
+        var warehouseRoot = InventoryBuilder.GetRootLocation(inventoryStock.Location);
+        var warehouseName = warehouseRoot.Id == -1 ? "VW" : $"{warehouseRoot.ShortName}";
+        var locationName = inventoryStock.Location.Name == "-1" ? "LOC. VIRTUAL" : inventoryStock.Location.Name;
+
+        WarehouseBinForPacking warehouseBin = new WarehouseBinForPacking {
+          UID = inventoryStock.Location.LocationUID,
+          OrderItemUID = orderItem.OrderItemUID,
+          Name = locationName,
+          WarehouseName = warehouseName,
+          Description = $"{warehouseName} - {locationName} {inventoryStock.Stock}",
+          Stock = inventoryStock.Stock,
+        };
+
+        warehouseBins.Add(warehouseBin);
+      }
+
+      return warehouseBins.ToFixedList();
+    }
+
+
     private FixedList<WarehouseBinForPacking> GetWarehouseBins(OrderItemTemp orderItem, string pickingOrderUID = "") {
 
-      //TODO OBTENER INVENTARIO POR PICKING, ENVIAR PICKING.WAREHOUSE EN EL FILTRO
-      
       FixedList<InventoryStockEntry> inventoryStocks =
-        CataloguesUseCases.GetInventoryStockByProduct(orderItem.ProductId, "")
-        .FindAll(x=>x.Stock>0);
-      
-      if (pickingOrderUID != string.Empty) {
-
-        var inventoryStocksByPicking = GetInventoryStockByPicking(pickingOrderUID, orderItem);
-        
-        if (inventoryStocksByPicking.Count > 0) {
-
-          inventoryStocks = inventoryStocksByPicking;
-        }
-      }
+        CataloguesUseCases.GetInventoryStockByProduct(orderItem.ProductId)
+        .FindAll(x => x.Stock > 0);
 
       var product = ProductEntry.ParseId(orderItem.ProductId);
 
@@ -330,9 +341,7 @@ namespace Empiria.Trade.Core {
 
         decimal stockByLocation = product.GetPackingSmallBagStockByLocation(inventoryStock,
                                                                             inventoryStock.InventoryUnit);
-        if (pickingOrderUID != string.Empty) {
-          stockByLocation = inventoryStock.Stock;
-        }
+
         var warehouseRoot = InventoryBuilder.GetRootLocation(inventoryStock.Location);
         var warehouseName = warehouseRoot.Id == -1 ? "VW" : $"{warehouseRoot.ShortName}";
         var locationName = inventoryStock.Location.Name == "-1" ? "LOC. VIRTUAL" : inventoryStock.Location.Name;
@@ -353,7 +362,7 @@ namespace Empiria.Trade.Core {
     }
 
 
-    private FixedList<InventoryStockEntry> GetInventoryStockByPicking(string pickingOrderUID,
+    static private FixedList<InventoryStockEntry> GetInventoryStockByPicking(string pickingOrderUID,
                                                                       OrderItemTemp orderItem) {
 
       InventoryOrder picking = InventoryOrder.Parse(pickingOrderUID);
@@ -425,6 +434,23 @@ namespace Empiria.Trade.Core {
         Name = warehouse.Id == -1 ? "ALMACEN VIRTUAL" : $"{warehouse.Name}"
       };
     }
+
+
+    static public PickingData GetPickingData(string pickingUID) {
+
+      InventoryOrder picking = InventoryOrder.Parse(pickingUID);
+      
+      return new PickingData {
+        OrderUID = picking.UID,
+        InventoryOrderTypeId = picking.InventoryType.Id,
+        InventoryOrderNo = picking.OrderNo,
+        ResponsibleId = picking.RequestedBy.Id,
+        AssignedToId = picking.Responsible.Id,
+        Warehouse = picking.Warehouse,
+        Notes = picking.Observations,
+      };
+    }
+
 
     #endregion Private methods
 
