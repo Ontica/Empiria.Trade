@@ -20,7 +20,7 @@ namespace Empiria.Trade.Reporting {
 
     #region Constructors and parsers
 
-    public SalesOrderReportingService() {
+    private SalesOrderReportingService() {
       // no-op
     }
 

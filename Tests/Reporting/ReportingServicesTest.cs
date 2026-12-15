@@ -7,15 +7,16 @@
 *  Summary  : Test cases for sales.                                                                          *
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Empiria.Storage;
 using Empiria.Tests;
 using Empiria.Trade.Core;
 using Empiria.Trade.Procurement.UseCases;
+using Empiria.Trade.Reporting;
 using Empiria.Trade.Sales.Adapters;
 using Empiria.Trade.Sales.UseCases;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace Empiria.Trade.Tests.Reporting {
@@ -30,25 +31,26 @@ namespace Empiria.Trade.Tests.Reporting {
       TestsCommonMethods.Authenticate();
     }
 
-    #endregion Initialization
+        #endregion Initialization
 
-    //[Fact]
-    //public void ExportPurchaseOrderItemsTest() {
+        [Fact]
+        public void PrintSalesOrderTest()
+        {
 
-    //  using (var usecases = PurchaseOrderUseCases.UseCaseInteractor()) {
+            var usecases = SalesOrderUseCases.UseCaseInteractor();
 
-    //    string orderUID = "3aefae94-50bd-4a54-a58a-128b9a479945";
+            string orderUID = "471326e4-ebdf-4ed1-9d95-216b68bf0136";
 
-    //    IOrderDto reportentries = usecases.GetPurchaseOrderDto(orderUID);
+            SalesOrderDto orderDto = (SalesOrderDto)usecases.GetSalesOrder(orderUID, QueryType.Sales);
 
-    //    var exporterService = new OrdersReportingService();
+            using (var reportingService = SalesOrderReportingService.ServiceInteractor())
+            {
+                FileDto file = reportingService.ExportSaleOrderToPdf(orderDto);
 
-    //    FileDto excelFileDto = exporterService.Export(reportentries);
+                Assert.NotNull(file);
+            }
+        }
 
-    //    Assert.NotNull(excelFileDto);
-    //  }
-    //}
-
-  } // public class SalesTest
+    } // public class SalesTest
 
 } // namespace Empiria.Trade.Tests.Sales

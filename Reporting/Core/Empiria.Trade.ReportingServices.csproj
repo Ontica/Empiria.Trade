@@ -12,21 +12,21 @@
     <FileVersion>8.0.0.0</FileVersion>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <PackageLicenseUrl>https://github.com/Ontica/Sujetsa/blob/master/Reporting/Core/LICENSE.txt</PackageLicenseUrl>
-    <PackageProjectUrl>https://github.com/Ontica/Sujetsa/tree/master/Reporting</PackageProjectUrl>
+    <PackageLicenseUrl></PackageLicenseUrl>
+    <PackageProjectUrl>https://github.com/Ontica/Empiria.Trade/tree/master/ReportingServices</PackageProjectUrl>
     <PackageIconUrl>http://www.ontica.org/logo.ontica.png</PackageIconUrl>
     <PackageTags>
       proveeduría, suministro, inventarios, almacenes, México
     </PackageTags>
-    <RepositoryUrl>https://github.com/Ontica/Sujetsa/tree/master/Reporting/Core</RepositoryUrl>
+    <RepositoryUrl>https://github.com/Ontica/Empiria.Trade</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <Authors>Ontica</Authors>
     <TargetFramework>net48</TargetFramework>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <NeutralLanguage></NeutralLanguage>
     <Configurations>Debug;Release;Multisolutions</Configurations>
-    <AssemblyName>Empiria.Sujetsa.Reporting.Core</AssemblyName>
-    <RootNamespace>Empiria.Sujetsa.Reporting.Core</RootNamespace>
+    <AssemblyName>Empiria.Trade.ReportingServices</AssemblyName>
+    <RootNamespace>Empiria.Trade.ReportingServices</RootNamespace>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' Or '$(Configuration)|$(Platform)'=='Multisolutions|AnyCPU' ">
     <OutputPath>bin\</OutputPath>
