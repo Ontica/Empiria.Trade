@@ -69,7 +69,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\extensions\Storage\Empiria.Storage.csproj" />
-    <ProjectReference Include="..\..\..\trade\Core\Empiria.Trade.Core.csproj" />
+	 <ProjectReference Include="..\..\..\trade\Core\Empiria.Trade.Core.csproj" />
     <ProjectReference Include="..\..\..\trade\Inventory\Empiria.Trade.Inventory.csproj" />
     <ProjectReference Include="..\..\..\trade\Procurement\Empiria.Trade.Procurement.csproj" />
     <ProjectReference Include="..\..\Sales\Empiria.Trade.Sales.csproj" />

@@ -112,7 +112,7 @@ namespace Empiria.Trade.Reporting {
 
 
     private StringBuilder BuildTotals(StringBuilder html, OrderDataDto order) {
-      html.Replace("{{TOTALS.TOTALS.TEXT}}", "(Total en texto)");
+      html.Replace("{{TOTALS.TOTALS.TEXT}}", $"{EmpiriaSpeech.SpeechMoney(order.OrderTotal)}");
 
       html.Replace("{{TOTALS.ITEMS}}", order.ItemsTotal.ToString("N2"));
       html.Replace("{{TOTALS.SHIPMENT}}", order.Shipment.ToString("N2"));
