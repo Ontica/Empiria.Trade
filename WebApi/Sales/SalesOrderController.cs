@@ -7,16 +7,15 @@
 *  Summary  : Web API used to handle sales orders.                                                           *
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
-using System;
-
-using System.Web.Http;
-
-using Empiria.WebApi;
-
+using Empiria.Services;
+using Empiria.Storage;
+using Empiria.Trade.Core;
+using Empiria.Trade.Reporting;
 using Empiria.Trade.Sales.Adapters;
 using Empiria.Trade.Sales.UseCases;
-using Empiria.Trade.Core;
-using Empiria.Storage;
+using Empiria.WebApi;
+using System;
+using System.Web.Http;
 
 namespace Empiria.Trade.Sales.WebApi {
 
@@ -117,15 +116,16 @@ namespace Empiria.Trade.Sales.WebApi {
     [Route("v4/trade/sales/orders/{orderUID:guid}/print")]
     public SingleObjectModel PrintAssetTransaction([FromUri] string orderUID) {
 
-      //var transaction = AssetTransaction.Parse(orderUID);
+      var usecases = SalesOrderUseCases.UseCaseInteractor();
 
-      //using (var reportingService = AssetsReportingService.ServiceInteractor()) {
-      //FileDto file = reportingService.ExportAssetsTransactionToPdf(transaction);
+      SalesOrderDto orderDto = (SalesOrderDto)usecases.GetSalesOrder(orderUID, QueryType.Sales);
 
-      FileDto file = new FileDto(FileType.Pdf, "http://192.168.1.209/trade.output.files/PRUEBAS.pdf");
+      using (var reportingService = SalesOrderReportingService.ServiceInteractor())
+      {
+        FileDto file = reportingService.ExportSaleOrderToPdf(orderDto);
 
-      return new SingleObjectModel(base.Request, file);
-      //}
+        return new SingleObjectModel(base.Request, file);
+      }
     }
 
 

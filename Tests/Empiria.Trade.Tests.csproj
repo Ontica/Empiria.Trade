@@ -89,6 +89,7 @@
     <ProjectReference Include="..\Financial\Empiria.Trade.Financial.csproj" />
     <ProjectReference Include="..\Inventory\Empiria.Trade.Inventory.csproj" />
     <ProjectReference Include="..\Procurement\Empiria.Trade.Procurement.csproj" />
+    <ProjectReference Include="..\Reporting\Core\Empiria.Trade.ReportingServices.csproj" />
     <ProjectReference Include="..\Sales\Empiria.Trade.Sales.csproj" />
   </ItemGroup>
   <ItemGroup>

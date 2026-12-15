@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Company>Ontica</Company>
-    <Product>Empiria Operations Management Reporting Module</Product>
+    <Product>Empiria Trade Reporting Module</Product>
     <Description>
       This module is part of the trade System, and provides
       services used to generate trade reports.
@@ -16,7 +16,7 @@
     <PackageProjectUrl>https://github.com/Ontica/Sujetsa/tree/master/Reporting</PackageProjectUrl>
     <PackageIconUrl>http://www.ontica.org/logo.ontica.png</PackageIconUrl>
     <PackageTags>
-      proveeduría, suministro, inventarios, almacenes, contratos, activo fijo, gastos, México
+      proveeduría, suministro, inventarios, almacenes, México
     </PackageTags>
     <RepositoryUrl>https://github.com/Ontica/Sujetsa/tree/master/Reporting/Core</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -68,8 +68,10 @@
     <ProjectReference Include="..\..\..\extensions\Services\Empiria.Services.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\extensions\Storage\Empiria.Storage.csproj" />
     <ProjectReference Include="..\..\..\trade\Core\Empiria.Trade.Core.csproj" />
     <ProjectReference Include="..\..\..\trade\Inventory\Empiria.Trade.Inventory.csproj" />
     <ProjectReference Include="..\..\..\trade\Procurement\Empiria.Trade.Procurement.csproj" />
+    <ProjectReference Include="..\..\Sales\Empiria.Trade.Sales.csproj" />
   </ItemGroup>
 </Project>
