@@ -31,6 +31,17 @@ namespace Empiria.Trade.Tests.Sales {
     #endregion Initialization
 
     [Fact]
+    public void CreateSalesOrderBill() {
+
+      var salesOrderUseCase = SalesOrderBillingUseCases.UseCaseInteractor();
+
+      salesOrderUseCase.CreateSalesOrderBill("471326e4-ebdf-4ed1-9d95-216b68bf0136");
+
+      Assert.True(true);
+    }
+
+
+    [Fact]
     public void ShouldAuthorizeOrder() {
 
       using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
@@ -43,11 +54,39 @@ namespace Empiria.Trade.Tests.Sales {
 
 
     [Fact]
+    public void GetBarcodeTest() {
+
+      //var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
+
+      //var sut = (SalesOrderDto) salesOrderUseCase.GetSalesOrder("8f90b27b-933c-47e2-ae1f-2a9c25672b82", QueryType.Sales);
+      //var codigo = $"{sut.OrderData.OrderNumber} {sut.OrderData.Customer.Name}";
+      var codigo = "P-C67OYS54RR DIANA YARELI GARCIA ARANO";
+
+      BarCodeBuilder.GenerarBarcode128(codigo, $@"E:\barcode_test\P-C67OYS54RR.png");
+      BarCodeBuilder.GenerarBarcodeImagen(codigo, $@"E:\barcode_test\P-C67OYS54RR-PNG.png");
+      var array = BarCodeBuilder.GetBarCodeBytes(codigo);
+
+      Assert.True(true);
+    }
+
+
+    [Fact]
     public void GetSalesOrderByUID() {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
 
-      var sut = salesOrderUseCase.GetSalesOrder("8f90b27b-933c-47e2-ae1f-2a9c25672b82", QueryType.Sales);
+      var sut = (SalesOrderDto) salesOrderUseCase.GetSalesOrder("471326e4-ebdf-4ed1-9d95-216b68bf0136", QueryType.Sales);
+
+      Assert.NotNull(sut);
+    }
+
+
+    [Fact]
+    public void GetSalesOrderByShipping() {
+
+      var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
+
+      FixedList<ISalesOrderDto> sut = salesOrderUseCase.GetSalesOrders("ea9ea9a0-1de6-4bba-be58-c552525abe97");
 
       Assert.NotNull(sut);
     }

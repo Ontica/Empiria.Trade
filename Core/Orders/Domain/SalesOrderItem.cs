@@ -201,7 +201,7 @@ namespace Empiria.Trade.Core {
       //this.DiscountPolicy = GetDiscount().ToString();
       this.ItemDiscount = fields.Discount1; //GetDiscount();
       this.AdditionalDiscount = fields.Discount2;
-      this.ItemSubtotal = GetSubtotal(fields.Discount1);
+      this.ItemSubtotal = GetSubtotal();
       this.Shipment = 0;
       this.TaxesIVA = this.ItemSubtotal * 0.16M;
       this.ItemTotal = this.ItemSubtotal + this.TaxesIVA + this.Shipment;
@@ -300,8 +300,8 @@ namespace Empiria.Trade.Core {
       return (this.ItemQuantity * this.ItemUnitPrice);
     }
 
-    private decimal GetSubtotal(decimal discount) {
-      var subTotal = this.GetSalesPrice() - ((this.GetSalesPrice() * discount) / 100); // this.Discount
+    private decimal GetSubtotal() {
+      var subTotal = this.GetSalesPrice() - ((this.GetSalesPrice() * this.ItemDiscount) / 100); // this.Discount
       subTotal = subTotal - ((subTotal * AdditionalDiscount) / 100);
 
       return subTotal;
