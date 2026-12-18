@@ -41,7 +41,7 @@ namespace Empiria.Trade.Tests.Procurement {
 
       using (var usecases = PurchaseOrderUseCases.UseCaseInteractor()) {
 
-        string orderUID = "af9a7ae8-0696-4884-96e2-74abb2b0aa0a";
+        string orderUID = "c7aeb182-67d9-43a5-b983-a2c2130de3e0";
 
         IOrderDto order = usecases.GetPurchaseOrderDto(orderUID);
 

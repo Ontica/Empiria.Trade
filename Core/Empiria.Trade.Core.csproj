@@ -67,5 +67,6 @@
     <Reference Include="C1.Win.C1BarCode.2">
       <HintPath>barcode\C1.Win.C1BarCode.2.dll</HintPath>
     </Reference>
+    <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 </Project>
