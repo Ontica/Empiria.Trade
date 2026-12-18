@@ -73,11 +73,15 @@ namespace Empiria.Trade.Products.Adapters {
     }
 
 
-    public decimal Price {
+    public string Unit {
       get; set;
     }
 
 
+    public decimal Price {
+      get; set;
+    }
+    
   } // class VendorDto
 
 

@@ -73,12 +73,14 @@ namespace Empiria.Trade.Products.Adapters {
 
     private static ProductPresentationForSeach AssignPresentationForSearcher(ProductEntry presentation,
                                                                              string customerUID = "") {
-
+      
       return new ProductPresentationForSeach {
         PresentationUID = presentation.UID,
         Name = $"{presentation.InternalCode} " +
-               $"| Empaque: {presentation.PackingSmallBag} {presentation.BaseUnit.Description}(s)",
-        Description = presentation.Description,
+               $"| Empaque: {presentation.PackingSmallBag} {presentation.BaseUnit.Description}(s) ",
+        Description = $"Caja: {presentation.PackagingSize} " +
+                      $"{presentation.BaseUnit.Description}(s)/" +
+                      $"{presentation.PackagingSize / presentation.PackingSmallBag} Empaque(s)",
         Units = presentation.PackingSmallBag,
         Vendors = MapVendorsForSearcher(presentation, customerUID)
       };
@@ -226,7 +228,8 @@ namespace Empiria.Trade.Products.Adapters {
 
       return new ProductTypeDto {
         ProductTypeUID = product.ProductType.UID,
-        Name = product.ProductType.DisplayPluralName
+        Name = product.ProductType.DisplayPluralName,
+        Attributes = product.ProductAttributes
       };
     }
 
@@ -309,6 +312,7 @@ namespace Empiria.Trade.Products.Adapters {
         VendorUID = presentation.Vendor.UID,
         VendorName = presentation.Vendor.Name,
         Stock = presentation.Stock,
+        Unit = "EMPAQUES",
         Price = productPrice,
         Sku = "SKU"
       };

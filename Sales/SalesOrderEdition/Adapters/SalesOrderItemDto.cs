@@ -69,6 +69,10 @@ namespace Empiria.Trade.Sales.Adapters {
       get; set;
     }
 
+    public decimal BaseUnitQuantity {
+      get; internal set;
+    }
+
 
     #endregion
 
