@@ -97,6 +97,10 @@ namespace Empiria.Trade.Sales.Adapters {
       get; internal set;
     }
 
+    public Boolean BillData {
+      get; set;
+    } = false;
+
   } //class ShowDto
 
 

@@ -64,6 +64,7 @@ namespace Empiria.Trade.Core {
       Actions.Show.PickingData = ValidateShowPickingEditor(queryType);
       Actions.Show.PackingData = ValidateShowPackingEditor(queryType);
       Actions.Show.ShippingData = ValidateShippingEditor(queryType);
+      Actions.Show.BillData = ValidateShowBillData(queryType);
       Actions.Show.SendShippingData = ValidateSendShippingEditor(queryType);
 
 
@@ -199,7 +200,7 @@ namespace Empiria.Trade.Core {
     }
 
     private bool ValidateShowPickingEditor(QueryType queryType) {
-      return true;//queryType == QueryType.SalesPacking;
+      return queryType == QueryType.Sales || queryType == QueryType.SalesPacking;
     }
 
     private bool ValidateShowPackingEditor(QueryType queryType) {
@@ -208,6 +209,10 @@ namespace Empiria.Trade.Core {
 
     private bool ValidateShippingEditor(QueryType queryType) {
       return queryType == QueryType.Sales || queryType == QueryType.SalesShipping;
+    }
+
+    private bool ValidateShowBillData(QueryType queryType) {
+      return queryType == QueryType.Sales;
     }
 
     private bool ValidateSendShippingEditor(QueryType queryType) {

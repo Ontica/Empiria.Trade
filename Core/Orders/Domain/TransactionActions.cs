@@ -102,6 +102,10 @@ namespace Empiria.Trade.Core {
         get; set;
       } = false;
 
+      public Boolean BillData {
+        get; set;
+      } = false;
+
       public Boolean SendShippingData {
         get; set;
       } = false;

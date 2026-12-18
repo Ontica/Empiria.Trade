@@ -56,7 +56,8 @@ namespace Empiria.Trade.Sales.Adapters {
         PickingData = transactionActions.Show.PickingData,
         PackingData = transactionActions.Show.PackingData,
         ShippingData = transactionActions.Show.ShippingData,
-        SendShippingData = transactionActions.Show.SendShippingData
+        SendShippingData = transactionActions.Show.SendShippingData,
+        BillData = transactionActions.Show.BillData
       };
 
       return dto;
