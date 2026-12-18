@@ -116,7 +116,7 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Domain {
     }
 
 
-    static internal string[] GetSalesOrdersUID(string shippingOrderUID) {
+    static public string[] GetSalesOrdersUID(string shippingOrderUID) {
 
       var shippingOrderItems = ShippingData.GetShippingOrderItems(shippingOrderUID);
 

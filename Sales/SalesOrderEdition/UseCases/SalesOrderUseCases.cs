@@ -8,23 +8,23 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using DocumentFormat.OpenXml.Bibliography;
-using Empiria.Measurement;
+using System.Xml;
+
+using Empiria.Billing.SATMexicoImporter;
 using Empiria.Orders;
 using Empiria.Parties;
 using Empiria.Services;
 using Empiria.StateEnums;
 using Empiria.Trade.Core;
-using Empiria.Trade.Core.Catalogues;
 using Empiria.Trade.Core.UsesCases;
-using Empiria.Trade.Financial;
 using Empiria.Trade.Financial.Adapters;
 using Empiria.Trade.Financial.UseCases;
 using Empiria.Trade.Inventory.UseCases;
 using Empiria.Trade.Products;
 using Empiria.Trade.Sales.Adapters;
-using iText.Commons.Actions.Producer;
+using Empiria.Trade.Sales.ShippingAndHandling.Domain;
 
 namespace Empiria.Trade.Sales.UseCases {
 
@@ -153,6 +153,22 @@ namespace Empiria.Trade.Sales.UseCases {
       order.SetOrderActions(queryType);
 
       return SalesOrderMapper.Map(order);
+    }
+
+
+    public FixedList<ISalesOrderDto> GetSalesOrders(string shippingOrderUID) {
+
+      var ordersUID = ShippingBuilder.GetSalesOrdersUID(shippingOrderUID);
+
+      List<ISalesOrderDto> salesOrders = new List<ISalesOrderDto>();
+
+      foreach (string orderUID in ordersUID) {
+
+        ISalesOrderDto order = GetSalesOrder(orderUID, QueryType.Sales);
+        salesOrders.Add(order);
+      }
+
+      return new FixedList<ISalesOrderDto>(salesOrders);
     }
 
 
@@ -467,7 +483,7 @@ namespace Empiria.Trade.Sales.UseCases {
     }
 
 
-    static private void SetSalesOrderDefaultValues(SalesOrder order, QueryType queryType) {
+    static public void SetSalesOrderDefaultValues(SalesOrder order, QueryType queryType) {
 
       order.OrderQueryType = queryType;
 
