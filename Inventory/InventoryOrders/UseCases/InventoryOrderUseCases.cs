@@ -156,6 +156,9 @@ namespace Empiria.Trade.Inventory.UseCases {
       FixedList<InventoryStockEntry> inventoryStocks = InventoryBuilder.GetInventoryStockForItems(items);
 
       //inventoryStocks = inventoryStocks.Where(x=>x.InventoryUnit.Name != "Pieza").ToFixedList();
+
+      inventoryStocks = inventoryStocks.Where(x=>x.InventoryUnit.Name != "Pieza").ToFixedList();
+
       InventoryBuilder.GenerateInventoryOrdersForSale(order, items, inventoryStocks);
     }
 

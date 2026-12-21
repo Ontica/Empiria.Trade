@@ -33,7 +33,7 @@ namespace Empiria.Trade.Sales.Adapters {
         Authorization = MapAuthorizationDto(order),
         CustomerCredit = MapCustomerCredit(order),
         Packing = GetPackingForOrder(order.UID),
-        Shipping = GetShipping(order.UID),
+        Shipping = GetShipping(order.UID),// lista de shippings
         Pickings = Packaging.Adapters.PackagingMapper.GetPickingsForOrder(order.UID),
         Actions = TransactionActionsMapper.Map(order.Actions),
       };
@@ -179,7 +179,17 @@ namespace Empiria.Trade.Sales.Adapters {
     }
 
 
-    private static IShippingAndHandling GetPackingForOrder(string orderUID, string pickingOrderUID="") {
+    private static IShippingAndHandling GetPacking(string orderUID) {
+      if (orderUID == "") {
+        return new PackingDto();
+      }
+
+      var packingUseCase = PackagingUseCases.UseCaseInteractor();
+      return packingUseCase.GetPackagingForOrder(orderUID);
+    }
+
+
+    private static IShippingAndHandling GetPackingForOrder(string orderUID, string pickingOrderUID = "") {
       if (orderUID == "") {
         return new PackingDto();
       }

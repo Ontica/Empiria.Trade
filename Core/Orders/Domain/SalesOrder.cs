@@ -306,7 +306,10 @@ namespace Empiria.Trade.Core {
 
     public void AuthorizePayment() {
       //this.AuthorizationStatus = Core.OrderStatus.ToSupply.ToString();
+
       this.SalesOrderProcessStatus = OrderStatus.Packing.ToString();
+
+      this.SalesOrderProcessStatus = Core.OrderStatus.Packing.ToString();
 
       SetOrderValues();
 
