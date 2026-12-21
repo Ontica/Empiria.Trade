@@ -33,7 +33,7 @@ namespace Empiria.Trade.Sales.Adapters {
         Authorization = MapAuthorizationDto(order),
         CustomerCredit = MapCustomerCredit(order),
         Packing = GetPackingForOrder(order.UID),
-        Shipping = GetShipping(order.UID),// lista de shippings
+        Shipping = GetShipping(order.UID),
         Pickings = Packaging.Adapters.PackagingMapper.GetPickingsForOrder(order.UID),
         Actions = TransactionActionsMapper.Map(order.Actions),
       };

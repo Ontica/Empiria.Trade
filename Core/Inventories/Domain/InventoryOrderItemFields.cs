@@ -56,8 +56,8 @@ namespace Empiria.Trade.Core {
         ProductUID = item.Product.UID,
         Description = item.Product.Description,
         ProductUnitUID = item.ProductUnit.UID,
-        Quantity = registroSalida,
         UnitPrice = item.UnitPrice,
+        Quantity = registroSalida,
       };
     }
 

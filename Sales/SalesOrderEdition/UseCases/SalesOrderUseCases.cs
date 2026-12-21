@@ -133,7 +133,6 @@ namespace Empiria.Trade.Sales.UseCases {
 
       SalesOrder order = SalesOrder.Parse(orderUID);
       //order.PickingUIDTemp = pickingUID;
-
       SetSalesOrderDefaultValues(order, queryType);
 
       order.GetItemsAndOrderTotal();

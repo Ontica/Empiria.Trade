@@ -306,7 +306,6 @@ namespace Empiria.Trade.Core {
 
     public void AuthorizePayment() {
       //this.AuthorizationStatus = Core.OrderStatus.ToSupply.ToString();
-
       this.SalesOrderProcessStatus = OrderStatus.Packing.ToString();
 
       SetOrderValues();
@@ -326,7 +325,6 @@ namespace Empiria.Trade.Core {
 
     public void Cancel() {
       //Status = OrderStatus.Cancelled;
-
       SalesOrderData.Write(this);
       SalesOrderItemsData.CancelOrderItems(this.Id);
       this.SalesOrderItems = SalesOrderItem.GetOrderItems(this.Id);
