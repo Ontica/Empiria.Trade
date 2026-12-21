@@ -60,20 +60,6 @@ namespace Empiria.Trade.Packaging.Adapters {
     }
 
 
-    static public ISalesOrderDto MapPackagingHolder(SalesOrder order, string pickingUID) {
-
-      var dto = new PackagingHolderDto {
-        OrderData = SalesOrderMapper.MapDataDto(order),
-        Items = SalesOrderMapper.MapSalesOrderItems(order.SalesOrderItems),
-        Packing = GetPackingForOrder(order.UID, pickingUID),
-        //Packing = PackagingUseCases.GetPackagingByPicking(pickingUID),
-        Actions = TransactionActionsMapper.Map(order.Actions),
-      };
-
-      return dto;
-    }
-
-
     static public ISalesOrderDto MapPackagingHolderForPicking(SalesOrder order, PackingEntry packaging) {
 
       var dto = new PackagingHolderDto {
@@ -105,15 +91,7 @@ namespace Empiria.Trade.Packaging.Adapters {
 
     #region Private methods
 
-    static private IShippingAndHandling GetPackingForOrder(string orderUID, string pickingOrderUID) {
-      if (orderUID == "") {
-        return new PackingDto();
-      }
-
-      var packingUseCase = PackagingUseCases.UseCaseInteractor();
-      return packingUseCase.GetPackagingForOrder(orderUID, pickingOrderUID);
-    }
-
+    
     #endregion Private methods
 
 

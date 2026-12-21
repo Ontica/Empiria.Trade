@@ -55,7 +55,7 @@ namespace Empiria.Trade.Core {
         Position = maxOrderItem.Count > 0 ? maxOrderItem.First().Position + 1 : 1,
         ProductUID = item.Product.UID,
         Description = item.Product.Description,
-        ProductUnitUID = inventoryStockEntry.InventoryUnit.UID,
+        ProductUnitUID = item.ProductUnit.UID,
         Quantity = registroSalida,
         UnitPrice = item.UnitPrice,
       };

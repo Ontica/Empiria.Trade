@@ -28,7 +28,7 @@ namespace Empiria.Trade.Sales.Adapters {
         OrderItemUID = orderItem.UID == string.Empty ? orderItem.OrderItemUID : orderItem.UID,
         Quantity = orderItem.ItemQuantity,
         UnitPrice = orderItem.ItemUnitPrice,
-        BaseUnitQuantity = orderItem.ProductEntry.PackingSmallBag * orderItem.Quantity,
+        BaseUnitQuantity = orderItem.ProductEntry.PackingSmallBag * orderItem.ItemQuantity,
         SalesPrice = orderItem.SalesPrice,
         DiscountPolicy = orderItem.DiscountPolicy,
         Discount1 = orderItem.ItemDiscount,
