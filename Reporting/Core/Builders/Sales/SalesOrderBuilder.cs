@@ -222,7 +222,12 @@ namespace Empiria.Trade.Reporting {
     }
 
 
-    private FileDto ToFileDto(string filename) {
+    private FileDto ToFileDto(string filename, string shippingNumber) {
+      if (shippingNumber != null)
+      {
+        return new FileDto(FileType.Pdf, FileTemplateConfig.GeneratedFilesBaseUrl + "/sales.shipping/" + filename);
+      }
+
       return new FileDto(FileType.Pdf, FileTemplateConfig.GeneratedFilesBaseUrl + "/sales.orders/" + filename);
     }
 
