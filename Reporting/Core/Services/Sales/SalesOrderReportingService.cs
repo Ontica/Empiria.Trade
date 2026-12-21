@@ -8,7 +8,6 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
-using Empiria.Office;
 using Empiria.Services;
 using Empiria.Storage;
 using Empiria.Trade.Sales.Adapters;
@@ -24,6 +23,7 @@ namespace Empiria.Trade.Reporting {
       // no-op
     }
 
+
     static public SalesOrderReportingService ServiceInteractor() {
       return Service.CreateInstance<SalesOrderReportingService>();
     }
@@ -31,7 +31,6 @@ namespace Empiria.Trade.Reporting {
     #endregion Constructors and parsers
 
     #region Services
-
 
     public FileDto ExportSaleOrderToPdf(SalesOrderDto order) {
       Assertion.Require(order, nameof(order));
@@ -43,6 +42,19 @@ namespace Empiria.Trade.Reporting {
       var exporter = new SalesOrderBuilder(templateConfig);
 
       return exporter.CreateSaleOrder(order);
+    }
+
+
+    public FileDto ExportSaleOrdersToPdf(FixedList<SalesOrderDto> orders, string shippingNumber) {
+      Assertion.Require(orders, nameof(orders));
+
+      var templateUID = $"ReportingServicesTemplate.ExportSalesOrderToPdf";
+
+      var templateConfig = FileTemplateConfig.Parse(templateUID);
+
+      var exporter = new SalesOrderBuilder(templateConfig);
+
+      return exporter.CreateSalesOrders(orders, shippingNumber);
     }
 
     #endregion Services

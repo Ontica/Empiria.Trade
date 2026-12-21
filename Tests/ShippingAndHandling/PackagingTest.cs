@@ -56,7 +56,7 @@ namespace Empiria.Trade.Tests {
 
       var usecase = PackagingUseCases.UseCaseInteractor();
 
-      var sut = usecase.GetPackagingHolder("5d8ad1c1-bc21-43c7-b137-a8944a575ac6");
+      var sut = usecase.GetPackagingHolder("96566513-579e-4735-b0e2-414a32b50c14");
 
       Assert.NotNull(sut);
     }

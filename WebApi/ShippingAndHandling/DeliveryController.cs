@@ -7,10 +7,13 @@
 *  Summary  : Query web API used to manage shippings for delivery.                                           *
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
-using System;
+using System.Web.Http;
+using Empiria.Storage;
+using Empiria.Trade.Reporting;
+using Empiria.Trade.Sales.Adapters;
 using Empiria.Trade.Sales.ShippingAndHandling.Adapters;
 using Empiria.Trade.Sales.ShippingAndHandling.UseCases;
-using System.Web.Http;
+using Empiria.Trade.Sales.UseCases;
 using Empiria.WebApi;
 
 namespace Empiria.Trade.WebApi.ShippingAndHandling {
@@ -48,9 +51,28 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
       }
     }
 
+
+    [HttpGet]
+    [Route("v4/trade/sales/shipping/{shippingOrderUID:guid}/print-bills")]
+    public SingleObjectModel PrintShippingOrderBills([FromUri] string shippingOrderUID)
+    {
+      var shippingUsecases = new ShippingUseCases();
+      var salesUsecases = SalesOrderUseCases.UseCaseInteractor();
+
+      var shipping = shippingUsecases.GetShippingOrder(shippingOrderUID, ShippingQueryType.Delivery);
+
+      var orders = salesUsecases.GetSalesOrders(shippingOrderUID).Select(x => (SalesOrderDto) x).ToFixedList();
+
+      using (var reportingService = SalesOrderReportingService.ServiceInteractor()) {
+          FileDto file = reportingService.ExportSaleOrdersToPdf(orders, shipping.ShippingData.ShippingNumber);
+
+          return new SingleObjectModel(base.Request, file);
+      }
+    }
+
     #endregion Web apis
 
-  } // class DeliveryController
+    } // class DeliveryController
 
 
 } // namespace Empiria.Trade.WebApi.ShippingAndHandling

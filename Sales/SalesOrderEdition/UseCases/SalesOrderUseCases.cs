@@ -132,7 +132,8 @@ namespace Empiria.Trade.Sales.UseCases {
     static public SalesOrder GetOrder(string orderUID, QueryType queryType, string pickingUID = "") {
 
       SalesOrder order = SalesOrder.Parse(orderUID);
-      order.PickingUIDTemp = pickingUID;
+
+      //order.PickingUIDTemp = pickingUID;
 
       SetSalesOrderDefaultValues(order, queryType);
 
@@ -463,9 +464,7 @@ namespace Empiria.Trade.Sales.UseCases {
 
       var customerDebit = GetCustomerTotalDebt(order.Beneficiary.Id);
 
-      var orderTotal = order.OrderTotal;
-
-      var debitTotal = customerDebit + orderTotal;
+      var debitTotal = customerDebit + order.OrderTotal;
 
       if (debitTotal <= customerCreditLimit) {
 

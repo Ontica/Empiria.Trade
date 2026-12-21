@@ -45,8 +45,8 @@ namespace Empiria.Trade.Packaging.Adapters {
           OrderUID = order.OrderUID,
           OrderNumber = order.OrderNo,
           PickingNumber = inventoryOrder.OrderNo,
-          //Weight = GetWeightTotalPackageByOrder(order),
           //TotalPackages = GetTotalPackageByOrder(order),
+          //Weight = GetWeightTotalPackageByOrder(order),
           OrderTime = order.PostingTime,
           CustomerName = order.Beneficiary.Name,
           SalesAgentName = order.Responsible.Name,
@@ -57,20 +57,6 @@ namespace Empiria.Trade.Packaging.Adapters {
         returnedPickings.Add(dto);
       }
       return returnedPickings.ToFixedList();
-    }
-
-
-    static public ISalesOrderDto MapPackagingHolder(SalesOrder order, string pickingUID) {
-
-      var dto = new PackagingHolderDto {
-        OrderData = SalesOrderMapper.MapDataDto(order),
-        Items = SalesOrderMapper.MapSalesOrderItems(order.SalesOrderItems),
-        Packing = GetPackingForOrder(order.UID, pickingUID),
-        //Packing = PackagingUseCases.GetPackagingByPicking(pickingUID),
-        Actions = TransactionActionsMapper.Map(order.Actions),
-      };
-
-      return dto;
     }
 
 
@@ -105,14 +91,6 @@ namespace Empiria.Trade.Packaging.Adapters {
 
     #region Private methods
 
-    static private IShippingAndHandling GetPackingForOrder(string orderUID, string pickingOrderUID) {
-      if (orderUID == "") {
-        return new PackingDto();
-      }
-
-      var packingUseCase = PackagingUseCases.UseCaseInteractor();
-      return packingUseCase.GetPackagingForOrder(orderUID, pickingOrderUID);
-    }
 
     #endregion Private methods
 

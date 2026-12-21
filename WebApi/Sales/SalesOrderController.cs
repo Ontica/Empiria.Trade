@@ -114,7 +114,7 @@ namespace Empiria.Trade.Sales.WebApi {
 
     [HttpGet]
     [Route("v4/trade/sales/orders/{orderUID:guid}/print")]
-    public SingleObjectModel PrintAssetTransaction([FromUri] string orderUID) {
+    public SingleObjectModel PrintSalesOrder([FromUri] string orderUID) {
 
       var usecases = SalesOrderUseCases.UseCaseInteractor();
 

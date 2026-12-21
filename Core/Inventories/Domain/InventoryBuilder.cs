@@ -189,8 +189,9 @@ namespace Empiria.Trade.Core {
             }
 
             if (warehouse.Name == "SUJEPAK") {
-              
-              registroSalida = Math.Truncate(itemQuantity * item.ProductEntry.PackingSmallBag);
+
+              //registroSalida = Math.Truncate(itemQuantity * item.ProductEntry.PackingSmallBag);
+              registroSalida = itemQuantity;
             }
 
             if (registroSalida > 0) {
