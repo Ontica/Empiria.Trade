@@ -91,7 +91,7 @@ namespace Empiria.Trade.Packaging.Adapters {
 
     #region Private methods
 
-    
+
     #endregion Private methods
 
 
