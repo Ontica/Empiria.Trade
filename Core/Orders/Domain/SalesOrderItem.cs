@@ -75,22 +75,27 @@ namespace Empiria.Trade.Core {
     }
 
 
-    public int PriceListNumber {
-      get; protected set;
-    } = 3;
-
-
-    public decimal ProductPrice {
-      get; private set;
-    }
-
-
     public decimal ItemQuantity {
       get; private set;
     }
 
 
-    public decimal BasePrice {
+    public decimal IVA {
+      get {
+        return ExtData.Get("iva", 0.16M);
+      }
+      private set {
+        ExtData.SetIfValue("iva", value);
+      }
+    }
+
+
+    public decimal TaxesIVA {
+      get; protected set;
+    }
+
+
+    public decimal ProductUnitPrice {
       get; private set;
     }
 
@@ -120,11 +125,6 @@ namespace Empiria.Trade.Core {
     }
 
 
-    public decimal TaxesIVA {
-      get; protected set;
-    }
-
-
     public decimal ItemTotal {
       get; private set;
     }
@@ -133,11 +133,6 @@ namespace Empiria.Trade.Core {
     public string DiscountPolicy {
       get; set;
     } = string.Empty;
-
-
-    //public decimal AdditionalDiscount {
-    //  get; protected set;
-    //}
 
 
     public decimal AdditionalDiscount {
@@ -182,32 +177,28 @@ namespace Empiria.Trade.Core {
 
     internal void Update(SalesOrderItemsFields fields, Parties.Party customer) {
 
-      var productPrice = ProductEntry.GetProductPrice(customer.ExtendedData.Get<int>("ListaPrecios", 0));
-      decimal unitPrice = productPrice.Price;
+      var productPriceByCustomer = ProductEntry.GetProductPrice(customer.ExtendedData
+                                                                .Get<int>("ListaPrecios", 0));
+      decimal unitPrice = productPriceByCustomer.Price;
 
-      if (fields.UnitPrice > productPrice.Price) {
+      if (fields.UnitPrice > productPriceByCustomer.Price) {
         unitPrice = fields.UnitPrice;
       }
 
-      //this.OrderItemTypeId = 1045;
       this.OrderItemUID = fields.OrderItemUID;
       this.Notes = String.IsNullOrEmpty(fields.Notes) ? string.Empty : fields.Notes;
-      //this.PriceListNumber = GetPriceListNumber(prices);
-      this.ProductPrice = productPrice.Price;
       this.ItemQuantity = fields.Quantity;
-      this.BasePrice = unitPrice;
-      this.ItemUnitPrice = unitPrice;
+      this.ProductUnitPrice = unitPrice;
+      this.ItemUnitPrice = unitPrice; //(this.ProductEntry.PackingSmallBag * fields.Quantity) * unitPrice;
       this.SalesPrice = GetSalesPrice();
       //this.DiscountPolicy = GetDiscount().ToString();
       this.ItemDiscount = fields.Discount1; //GetDiscount();
       this.AdditionalDiscount = fields.Discount2;
       this.ItemSubtotal = GetSubtotal();
       this.Shipment = 0;
-      this.TaxesIVA = this.ItemSubtotal * 0.16M;
+      this.IVA = 16 / 100;
+      this.TaxesIVA = this.ItemSubtotal * this.IVA;
       this.ItemTotal = this.ItemSubtotal + this.TaxesIVA + this.Shipment;
-      //this.ScheduledTime = ExecutionServer.DateMaxValue;
-      //this.ReceptionTime = ExecutionServer.DateMaxValue;
-      //this.Reviewed = string.Empty;
       this.ItemFields = fields;
     }
 
@@ -222,11 +213,6 @@ namespace Empiria.Trade.Core {
     }
 
 
-    //protected override void OnSave() {
-    //  SalesOrderItemsData.Write(this);
-    //}
-
-
     public static FixedList<SalesOrderItem> GetOrderItems(int orderId) {
 
       var orderItems = SalesOrderItemsData.GetOrderItems(orderId);
@@ -234,7 +220,6 @@ namespace Empiria.Trade.Core {
       foreach (SalesOrderItem orderItem in orderItems) {
         orderItem.ItemQuantity = orderItem.Quantity;
         orderItem.ItemUnitPrice = orderItem.UnitPrice;
-        //orderItem.ProductPrice = orderItem.UnitPrice;
         orderItem.SalesPrice = orderItem.UnitPrice;
         orderItem.ItemDiscount = orderItem.Discount;
 
@@ -249,29 +234,13 @@ namespace Empiria.Trade.Core {
 
     #endregion Public methods
 
+
     #region Private methods
-
-    private int GetProductPriceId(int vendorProductId) {
-      var productPriceRow = SalesOrderItemsData.GetProductPrice(vendorProductId, this.PriceListNumber);
-
-      return Convert.ToInt32(productPriceRow[0]);
-    }
-
-    private decimal GetProductPrice(int vendorProductId) {
-      var productPriceRow = SalesOrderItemsData.GetProductPrice(vendorProductId, this.PriceListNumber);
-
-      return Convert.ToDecimal(productPriceRow[1]);
-    }
-
-    private FixedList<VendorPrices> GetCustomerPriceList() {
-      var pricesList = CustomerPrices.GetVendorPrices(this.SalesOrder.Customer.Id);
-
-      return pricesList;
-    }
 
     private decimal GetDiscount() {
       return SalesDiscountData.GetCustomerDiscount(this.SalesOrder.Customer.Id);
     }
+
 
     private decimal GetAdditionalDiscount() {
 
@@ -290,15 +259,11 @@ namespace Empiria.Trade.Core {
 
     }
 
-    private int GetPriceListNumber(FixedList<VendorPrices> vendorPrices) {
-      //var vendorPrice = vendorPrices.Find(r => r.VendorId == this.VendorProduct.Vendor.Id);
-
-      return new VendorPrices().PriceListId;
-    }
 
     private decimal GetSalesPrice() {
       return (this.ItemQuantity * this.ItemUnitPrice);
     }
+
 
     private decimal GetSubtotal() {
       var subTotal = this.GetSalesPrice() - ((this.GetSalesPrice() * this.ItemDiscount) / 100); // this.Discount
@@ -306,6 +271,7 @@ namespace Empiria.Trade.Core {
 
       return subTotal;
     }
+
 
     static private decimal CalculeSubtotal(SalesOrderItem orderItem) {
       var subTotal = orderItem.GetSalesPrice() - ((orderItem.GetSalesPrice() * orderItem.Discount) / 100);

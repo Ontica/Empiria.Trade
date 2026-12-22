@@ -302,16 +302,16 @@ namespace Empiria.Trade.Products {
 
     internal ProductPrices GetProductPrice(int priceListNo) {
 
-      var priceList3 = ProductPrices.Find(a => a.PriceType.Id == -25678) ?? new ProductPrices();
+      var priceList3 = ProductPrices.Find(a => a.PriceType.Name == "Lista Precios 3") ?? new ProductPrices();
 
       switch (priceListNo) {
         case 1:
-          if (ProductPrices.Find(a => a.PriceType.Id == -25676) == null) {
+          if (ProductPrices.Find(a => a.PriceType.Name == "Lista Precios 1") == null) {
             return priceList3;
           }
           return ProductPrices.Find(a => a.PriceType.Id == -25676);
         case 2:
-          if (ProductPrices.Find(a => a.PriceType.Id == -25677) == null) {
+          if (ProductPrices.Find(a => a.PriceType.Name == "Lista Precios 2") == null) {
             return priceList3;
           }
           return ProductPrices.Find(a => a.PriceType.Id == -25677);
@@ -320,14 +320,14 @@ namespace Empiria.Trade.Products {
         case 4:
           return priceList3;
         case 5:
-          if (ProductPrices.Find(a => a.PriceType.Id == -25679) == null) {
+          if (ProductPrices.Find(a => a.PriceType.Name == "Lista Precios 5") == null) {
             return priceList3;
           }
           return ProductPrices.Find(a => a.PriceType.Id == -25679);
         case 6:
           return priceList3;
         case 7:
-          if (ProductPrices.Find(a => a.PriceType.Id == -25680) == null) {
+          if (ProductPrices.Find(a => a.PriceType.Name == "Lista Precios 7") == null) {
             return priceList3;
           }
           return ProductPrices.Find(a => a.PriceType.Id == -25680);

@@ -32,6 +32,7 @@ namespace Empiria.Trade.Core {
       return DataReader.GetFixedList<SalesDiscount>(dataOperation);
     }
 
+
     internal static FixedList<SalesDiscount> GetSalesDiscountsByDiscountTypeAndCustomerId(int DiscountTypeId, int targetId,  int customerID, DateTime orderDate) {
       var date = orderDate.ToString("yyyy-dd-MM");
 
@@ -46,13 +47,14 @@ namespace Empiria.Trade.Core {
       return DataReader.GetFixedList<SalesDiscount>(dataOperation);
     }
 
+
     static internal decimal GetCustomerDiscount(int customerId) {   
       var sql = "SELECT DISCOUNT FROM TRDDiscounts " +
             $"WHERE (DiscountTypeId = 1) AND (DiscountAppliedListId like '{customerId}')  " +
             $"AND DiscountStatus = 'A' ";
 
       var dataOperation = DataOperation.Parse(sql);
-      return Empiria.Data.DataReader.GetScalar<decimal>(dataOperation);
+      return DataReader.GetScalar<decimal>(dataOperation);
 
     }
 

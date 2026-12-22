@@ -75,7 +75,7 @@ namespace Empiria.Trade.Tests.Sales {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
 
-      var sut = (SalesOrderDto) salesOrderUseCase.GetSalesOrder("96566513-579e-4735-b0e2-414a32b50c14", QueryType.SalesAuthorization);
+      var sut = (SalesOrderDto) salesOrderUseCase.GetSalesOrder("471326e4-ebdf-4ed1-9d95-216b68bf0136", QueryType.Sales);
 
       Assert.NotNull(sut);
     }
@@ -203,14 +203,6 @@ namespace Empiria.Trade.Tests.Sales {
 
 
     [Fact]
-    public void ShouldGetVendorPrices() {
-      var prices = CustomerPrices.GetVendorPrices(100);
-
-      Assert.NotNull(prices);
-    }
-
-
-    [Fact]
     public void ShouldGetOrderStatusList() {
       var orderStatusList = Enum.GetNames(typeof(OrderStatus)).ToList();
 
@@ -258,7 +250,7 @@ namespace Empiria.Trade.Tests.Sales {
     public void ShouldApplyCreditInOrder() {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
-      var sut = salesOrderUseCase.ApplySalesOrder("5e3aeff5-b6ed-4fa0-b778-e67446f50f44");
+      var sut = salesOrderUseCase.ApplySalesOrder("c3ddd018-f379-4ddc-af7b-7b53b95aaf3a");
 
       Assert.NotNull(sut);
     }
@@ -279,13 +271,13 @@ namespace Empiria.Trade.Tests.Sales {
 
       return new SalesOrderFields {
         UID = "",
-        CustomerUID = "b93a9627-39a0-479a-8c94-21d2c9723455",
-        CustomerContactUID = "12a7591f-df22-4616-b0f1-b9738ec38d6b",
-        CustomerAddressUID = "1cae479a-1574-423a-bfb9-a158dff6a4e1",
-        SalesAgentUID = "ba7d4661-3daf-49ae-bd0b-f45721fe0a6e",
-        SupplierUID = "4c0c43e4-8bdc-4b7d-b91e-3fb385441120",
+        CustomerUID = "c74f0f44-39a4-4f8b-8e0a-7853909648b7",
+        CustomerContactUID = "5dc570bd-8653-4ade-a869-0540fc391f49",
+        CustomerAddressUID = "4886782b-fefa-48fd-8cf0-e4412dd94753",
+        SalesAgentUID = "7dc0b0bb-cac3-469e-8da9-309efda127ef",
+        SupplierUID = "70eb425e-0a72-44cf-ab16-47d385dc92c8",
         PaymentConditions = "Credito",
-        OrderNumber = "P-0U4G72NA49",
+        OrderNumber = "P-LUAHG9G1FF",
         ShippingMethod = ShippingMethods.Paqueteria,
         ParcelSupplierUID = "4ca3efd0-5397-4291-bc37-5d61b4bdfd64", //"4ca3efd0-5397-4291-bc37-5d61b4bdfd64",
         //OrderTime = DateTime.Now,
@@ -301,13 +293,13 @@ namespace Empiria.Trade.Tests.Sales {
       List<SalesOrderItemsFields> itemsFields = new List<SalesOrderItemsFields>();
 
       var fields = new SalesOrderItemsFields {
-        OrderItemUID = "",
-        VendorProductUID = "8ffcc42c-fc16-4ed9-a13c-ca9231447f20",
-        Quantity = 9,
-        UnitPrice = 2.91136m,
+        //OrderItemUID = "f0df9117-7730-420a-9b07-a32caf089bb5",
+        VendorProductUID = "ccd76530-88aa-4498-91ea-106aadc93acd",
+        Quantity = 1,
+        UnitPrice = 19.91237m,
         //DiscountPolicy = "",
-        //Discount1 = 10,
-        //Discount2 = 10,
+        Discount1 = 10,
+        Discount2 = 5,
         //Subtotal = 105.15585m,
         Notes = "N/A"
       };
