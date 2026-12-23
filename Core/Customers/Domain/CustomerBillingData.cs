@@ -8,13 +8,34 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 using System;
+using System.Linq;
+using Empiria.Billing;
 using Empiria.Parties;
 using Empiria.StateEnums;
+using Empiria.Trade.Core.Data;
 
 namespace Empiria.Trade.Core {
 
   /// <summary>class CustomerBillingData</summary>
-  internal class CustomerBillingData {
+  internal class CustomerBillingData : BaseObject {
+
+    #region Constructors and parsers
+
+    public CustomerBillingData() {
+      //no-op
+    }
+
+    public static CustomerBillingData Parse(int id) => BaseObject.ParseId<CustomerBillingData>(id);
+
+    public static CustomerBillingData Parse(string uid) => BaseObject.ParseKey<CustomerBillingData>(uid);
+
+    public static CustomerBillingData Empty => BaseObject.ParseEmpty<CustomerBillingData>();
+
+
+    #endregion Constructors and parsers
+
+
+    #region Properties
 
     [DataField("Party_Id")]
     public Party Customer {
@@ -47,7 +68,7 @@ namespace Empiria.Trade.Core {
 
 
     [DataField("Tax_Regime_Id")]
-    public string RegimenFiscal {
+    public int RegimenFiscal {
       get; private set;
     }
 
@@ -74,6 +95,23 @@ namespace Empiria.Trade.Core {
     public EntityStatus Status {
       get; private set;
     }
+
+    #endregion Properties
+
+
+    #region Public methods
+
+    protected override void OnSave() {
+      
+    }
+
+
+    static internal CustomerBillingData GetBillingData(int customerId) {
+
+      return CustomerContactData.GetCustomerBillingData(customerId).FirstOrDefault();
+    }
+
+    #endregion
 
   }// class CustomerBillingData
 

@@ -26,9 +26,21 @@ namespace Empiria.Trade.Core.Data {
 
       var dataOperation = DataOperation.Parse(sql);
 
-
       return DataReader.GetFixedList<CustomerContact>(dataOperation);
     }
+
+
+    static internal FixedList<CustomerBillingData> GetCustomerBillingData(int customerId) {
+
+      var sql = "SELECT * " +
+                "FROM OMS_Party_Billing " +
+               $"WHERE Party_Id = {customerId} AND Party_Billing_Status = 'A' ";
+
+      var dataOperation = DataOperation.Parse(sql);
+
+      return DataReader.GetFixedList<CustomerBillingData>(dataOperation);
+    }
+
 
     static internal void Write(CustomerContact o) {
       var op = DataOperation.Parse("writePartyContacts", o.Id, o.UID, o.CustomerId, o.Index, o.Name,

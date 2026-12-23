@@ -24,7 +24,7 @@ namespace Empiria.Trade.Core.Adapters {
         NombreRazonSocial = billingData.NombreRazonSocial,
         CodigoPostalFiscal = billingData.CodigoPostalFiscal,
         Email = billingData.Email,
-        RegimenFiscal = billingData.RegimenFiscal,
+        RegimenFiscal = billingData.RegimenFiscal.ToString(),
         UsoCFDI = billingData.CFDIUsage,
         MetodoPago = billingData.PaymentMethod,
         FormaPago = billingData.PaymentForm

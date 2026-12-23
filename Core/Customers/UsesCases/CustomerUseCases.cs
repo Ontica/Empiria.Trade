@@ -35,7 +35,7 @@ namespace Empiria.Trade.Core.UsesCases {
 
     internal CustomerBillingDataDto GetBillingData(int customerId) {
 
-      CustomerBillingData billingData = CustomerContact.GetBillingData(customerId);
+      CustomerBillingData billingData = CustomerBillingData.GetBillingData(customerId);
 
       return CustomerConctacMapper.MapBillingData(billingData);
     }
