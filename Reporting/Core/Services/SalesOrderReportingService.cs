@@ -11,6 +11,7 @@
 using Empiria.Services;
 using Empiria.Storage;
 using Empiria.Trade.Sales.Adapters;
+using Empiria.Trade.Sales.ShippingAndHandling.Adapters;
 
 namespace Empiria.Trade.Reporting {
 
@@ -55,6 +56,19 @@ namespace Empiria.Trade.Reporting {
       var exporter = new SalesOrderBuilder(templateConfig);
 
       return exporter.CreateSalesOrders(orders, shippingNumber);
+    }
+
+
+    public FileDto ExportShippingLabelsToPdf(ShippingDto shipping) {
+      Assertion.Require(shipping, nameof(shipping));
+
+      var templateUID = $"ReportingServicesTemplate.ExportShippingLabelsToPdf";
+
+      var templateConfig = FileTemplateConfig.Parse(templateUID);
+
+      var exporter = new ShippingLabelsBuilder(templateConfig);
+
+      return exporter.CreateShippingLabels(shipping);
     }
 
     #endregion Services
