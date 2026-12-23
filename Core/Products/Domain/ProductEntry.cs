@@ -151,6 +151,16 @@ namespace Empiria.Trade.Products {
     }
 
 
+    public string Color {
+      get {
+        return Attributes.Get("Color", string.Empty);
+      }
+      private set {
+        Attributes.SetIfValue("Color", value);
+      }
+    }
+
+
     public string FragileProduct {
       get {
         return ExtensionData.Get("fragileProduct", string.Empty);
@@ -292,6 +302,14 @@ namespace Empiria.Trade.Products {
         attrs.Add(new Attributes {
           Name = "Peso",
           Value = this.Peso.ToString()
+        });
+      }
+
+      if (this.Color != string.Empty) {
+
+        attrs.Add(new Attributes {
+          Name = "Color",
+          Value = this.Color.ToString()
         });
       }
 
