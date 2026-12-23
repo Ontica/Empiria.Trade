@@ -70,6 +70,22 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
       }
     }
 
+
+    [HttpGet]
+    [Route("v4/trade/sales/shipping/{shippingOrderUID:guid}/print-labels")]
+    public SingleObjectModel PrintShippingOrderLabels([FromUri] string shippingOrderUID)
+    {
+      var shippingUsecases = new ShippingUseCases();
+
+      var shipping = shippingUsecases.GetShippingOrder(shippingOrderUID, ShippingQueryType.Delivery);
+
+      using (var reportingService = SalesOrderReportingService.ServiceInteractor()) {
+          FileDto file = reportingService.ExportShippingLabelsToPdf(shipping);
+
+          return new SingleObjectModel(base.Request, file);
+      }
+    }
+
     #endregion Web apis
 
     } // class DeliveryController

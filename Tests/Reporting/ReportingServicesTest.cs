@@ -54,7 +54,7 @@ namespace Empiria.Trade.Tests.Reporting {
 
 
         [Fact]
-        public void PrintShippingOrderBills()
+        public void PrintShippingOrderBillsTest()
         {
             //string shippingOrderUID = "c3f4dc32-d7ed-41f0-88b0-e5abe5530ea6"; // shipping order with 1 sales orders
             string shippingOrderUID = "ea9ea9a0-1de6-4bba-be58-c552525abe97"; // shipping order with 2 sales orders
@@ -69,6 +69,25 @@ namespace Empiria.Trade.Tests.Reporting {
             using (var reportingService = SalesOrderReportingService.ServiceInteractor())
             {
                 FileDto file = reportingService.ExportSaleOrdersToPdf(orders, shipping.ShippingData.ShippingNumber);
+
+                Assert.NotNull(file);
+            }
+        }
+
+
+        [Fact]
+        public void PrintShippingOrderLabelsTest()
+        {
+            //string shippingOrderUID = "c3f4dc32-d7ed-41f0-88b0-e5abe5530ea6"; // shipping order with 1 sales orders
+            string shippingOrderUID = "ea9ea9a0-1de6-4bba-be58-c552525abe97"; // shipping order with 2 sales orders
+
+            var shippingUsecases = new ShippingUseCases();
+
+            var shipping = shippingUsecases.GetShippingOrder(shippingOrderUID, ShippingQueryType.Delivery);
+
+            using (var reportingService = SalesOrderReportingService.ServiceInteractor())
+            {
+                FileDto file = reportingService.ExportShippingLabelsToPdf(shipping);
 
                 Assert.NotNull(file);
             }
