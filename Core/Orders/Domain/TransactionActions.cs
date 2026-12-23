@@ -77,7 +77,10 @@ namespace Empiria.Trade.Core {
       public Boolean Update {
         get; set;
       } = false;
-
+      
+      public bool GenerateBill {
+        get; set;
+      }
     }
 
     public class ShowActions {

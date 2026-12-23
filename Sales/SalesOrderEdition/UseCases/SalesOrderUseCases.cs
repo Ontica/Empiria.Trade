@@ -129,6 +129,13 @@ namespace Empiria.Trade.Sales.UseCases {
     }
 
 
+    public ISalesOrderDto GenerateSalesOrderBill(string orderUID) {
+
+
+      return GetSalesOrder(orderUID, QueryType.Sales);
+    }
+
+
     static public SalesOrder GetOrder(string orderUID, QueryType queryType, string pickingUID = "") {
 
       SalesOrder order = SalesOrder.Parse(orderUID);

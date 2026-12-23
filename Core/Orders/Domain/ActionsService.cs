@@ -8,6 +8,8 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
+using System;
+
 namespace Empiria.Trade.Core {
 
   /// <summary>Represents a sales order actions service. </summary>
@@ -78,6 +80,7 @@ namespace Empiria.Trade.Core {
       Actions.Can.ClosePacking = ValidateEditClosePacking(queryType, salesOrder);
       Actions.Can.EditShipping = ValidateEditShipping(salesOrder);
       Actions.Can.SendShipping = ValidateEditSendShipping(salesOrder);
+      Actions.Can.GenerateBill = ValidateCreateBillData(queryType, salesOrder);
 
       return Actions;
     }
@@ -86,17 +89,24 @@ namespace Empiria.Trade.Core {
 
     #region Private Methods
 
+    private bool ValidateApply(QueryType queryType, SalesOrder salesOrder) {
+
+      return (salesOrder.SalesOrderProcessStatus == OrderStatus.Captured.ToString() &&
+              queryType == QueryType.Sales && !OnApplyEvent) || OnCreateEvent;
+    }
+
+
     private bool ValidateCancel(QueryType queryType, SalesOrder salesOrder) {
 
       return (salesOrder.SalesOrderProcessStatus == OrderStatus.Captured.ToString() &&
               queryType == QueryType.Sales) || OnCreateEvent;
     }
 
-    private bool ValidateApply(QueryType queryType, SalesOrder salesOrder) {
 
-      return (salesOrder.SalesOrderProcessStatus == OrderStatus.Captured.ToString() &&
-              queryType == QueryType.Sales && !OnApplyEvent) || OnCreateEvent;
+    private bool ValidateCreateBillData(QueryType queryType, SalesOrder salesOrder) {
+      return queryType == QueryType.Sales;
     }
+
 
     private bool ValidateUpdate(QueryType queryType, SalesOrder salesOrder) {
 

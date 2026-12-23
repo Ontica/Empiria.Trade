@@ -43,7 +43,8 @@ namespace Empiria.Trade.Sales.Adapters {
         EditPacking = transactionActions.Can.EditPacking,
         EditShipping = transactionActions.Can.EditShipping,
         SendShipping = transactionActions.Can.SendShipping,
-        Update = transactionActions.Can.Update
+        Update = transactionActions.Can.Update,
+        GenerateBill = transactionActions.Can.GenerateBill
       };
 
       return dto;

@@ -68,6 +68,10 @@ namespace Empiria.Trade.Sales.Adapters {
       get; internal set;
     }
 
+    public bool GenerateBill {
+      get; internal set;
+    }
+
   } // class CanDto
 
   // class to show or hide interface items

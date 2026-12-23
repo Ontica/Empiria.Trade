@@ -8,6 +8,7 @@
 *  Summary  : Methods used to map Parties.                                                                   *
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
+using System;
 using Empiria.Parties;
 using Empiria.Trade.Core.UsesCases;
 
@@ -47,8 +48,16 @@ namespace Empiria.Trade.Core.Adapters {
         Name = party.Name,
         PriceList = GetPriceList(party),
         Contacts = MapCustomerContacts(party.Id),
-        Addresses = MapCustomerAddresses(party.UID)
+        Addresses = MapCustomerAddresses(party.UID),
+        BillingData = MapBillingData(party.Id)
       };
+    }
+
+    private static CustomerBillingDataDto MapBillingData(int customerId) {
+
+      using (var usescase = CustomerUseCases.UseCaseInteractor()) {
+        return usescase.GetBillingData(customerId);
+      }
     }
 
     public static FixedList<CustomerShortAddressDto> MapCustomerAddresses(string customerUID) {

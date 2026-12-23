@@ -97,6 +97,23 @@ namespace Empiria.Trade.Sales.WebApi {
     }
 
 
+    [HttpPost]
+    [Route("v4/trade/sales/orders/{orderUID:guid}/generate-bill")]
+    public SingleObjectModel GenerateSalesOrderBill([FromUri] string orderUID) {
+
+      Assertion.EnsureFailed("Funcionalidad en proceso de desarrollo.");
+
+      base.RequireResource(orderUID, "orderUID");
+
+      using (var usecases = SalesOrderUseCases.UseCaseInteractor()) {
+
+        ISalesOrderDto orderDto = usecases.GenerateSalesOrderBill(orderUID);
+
+        return new SingleObjectModel(this.Request, orderDto);
+      }
+    }
+
+
     [HttpGet]
     [Route("v4/trade/sales/orders/{orderUID:guid}/{queryType}")]
     public SingleObjectModel GetSalesOrder([FromUri] string orderUID, [FromUri] QueryType queryType) {

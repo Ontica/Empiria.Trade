@@ -18,26 +18,30 @@ namespace Empiria.Trade.Core.Adapters {
       get; internal set;
     }
 
+
     public string UID {
       get; internal set;
     }
+
 
     public string Name {
       get; internal set;
     }
 
+
     public string Phone {
       get; internal set;
     } = string.Empty;
 
-
   } // public class ShortDto 
+
 
   public class MinimalPartyDto {
     
     public string UID {
       get; internal set;      
     }
+
 
     public string Name {
       get; internal set;
@@ -47,25 +51,35 @@ namespace Empiria.Trade.Core.Adapters {
 
  
   public class ContactDto {
+    
     public string UID {
       get; internal set;
     }
+
 
     public string Name {
       get; internal set;
     }
 
+
     public string PriceList {
       get; internal set;
     }
+
 
     public FixedList<CustomerContactDto> Contacts{
       get; internal set;
     } = new FixedList<CustomerContactDto>();
 
+
     public FixedList<CustomerShortAddressDto> Addresses {
       get; internal set;
     } = new FixedList<CustomerShortAddressDto>();
+
+
+    public CustomerBillingDataDto BillingData {
+      get; internal set;
+    }
 
   }
 
