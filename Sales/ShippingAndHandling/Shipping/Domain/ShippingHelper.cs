@@ -122,13 +122,13 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Domain {
     internal void GetShippingNumber(ShippingEntry shipping) {
 
       shipping.ShippingNumber = $"S{(char) shipping.ShippingMethod}-" +
-                                $"{shipping.ShippingDate.ToString("yyyyMMdd")}-" +
+                                $"{shipping.ShippingDate.ToString("yyMMdd")}-" +
                                 $"{shipping.ShippingOrderId.ToString().PadLeft(6, '0')}";
 
       if (shipping.Status == ShippingStatus.EnProceso || shipping.Status == ShippingStatus.Cerrado) {
         
         shipping.DeliveryNumber = $"E{(char) shipping.ShippingMethod}-" +
-                                  $"{shipping.DeliveryDate.ToString("yyyyMMdd")}-" +
+                                  $"{shipping.DeliveryDate.ToString("yyMMdd")}-" +
                                   $"{shipping.ShippingOrderId.ToString().PadLeft(6, '0')}";
       }
 

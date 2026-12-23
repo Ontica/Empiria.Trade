@@ -37,6 +37,10 @@ namespace Empiria.Trade.Core.UsesCases {
 
       CustomerBillingData billingData = CustomerBillingData.GetBillingData(customerId);
 
+      if (billingData == null) {
+        billingData = new CustomerBillingData();
+      }
+
       return CustomerConctacMapper.MapBillingData(billingData);
     }
 
