@@ -33,6 +33,14 @@ namespace Empiria.Trade.Core.UsesCases {
 
     #region Use cases
 
+    internal CustomerBillingDataDto GetBillingData(int customerId) {
+
+      CustomerBillingData billingData = CustomerContact.GetBillingData(customerId);
+
+      return CustomerConctacMapper.MapBillingData(billingData);
+    }
+
+
     public FixedList<CustomerShortAddressDto> GetCustomerAddress(string customerUID) {
 
       Party customer = Party.Parse(customerUID);

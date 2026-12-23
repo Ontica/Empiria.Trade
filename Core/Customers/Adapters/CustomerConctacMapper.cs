@@ -18,6 +18,20 @@ namespace Empiria.Trade.Core.Adapters {
 
     #region Public methods
 
+    internal static CustomerBillingDataDto MapBillingData(CustomerBillingData billingData) {
+      return new CustomerBillingDataDto {
+        RFC = billingData.RFC,
+        NombreRazonSocial = billingData.NombreRazonSocial,
+        CodigoPostalFiscal = billingData.CodigoPostalFiscal,
+        Email = billingData.Email,
+        RegimenFiscal = billingData.RegimenFiscal,
+        UsoCFDI = billingData.CFDIUsage,
+        MetodoPago = billingData.PaymentMethod,
+        FormaPago = billingData.PaymentForm
+      };
+    }
+
+
     static public FixedList<CustomerContactDto> MapCustomerContacts(FixedList<CustomerContact> contacts) {
       
       var mappedList = contacts.Select((x) => MapCustomerContact(x));
@@ -34,6 +48,8 @@ namespace Empiria.Trade.Core.Adapters {
         Phone = contact.PhoneNumber
       };
     }
+
+    
 
     #endregion Public methods
 

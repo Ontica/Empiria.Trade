@@ -77,8 +77,14 @@ namespace Empiria.Trade.Core {
       CustomerContactData.Write(this);
     }
 
+
     static public FixedList<CustomerContact> GetContacts(int customerId) {
       return CustomerContactData.GetCustomerContacts(customerId);     
+    }
+
+    static internal CustomerBillingData GetBillingData(int customerId) {
+
+      return new CustomerBillingData();
     }
 
     #endregion
