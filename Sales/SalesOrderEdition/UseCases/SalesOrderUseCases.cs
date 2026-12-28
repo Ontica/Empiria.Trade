@@ -10,13 +10,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Xml;
+using Empiria.Services;
 
-using Empiria.Billing.SATMexicoImporter;
+using Empiria.StateEnums;
 using Empiria.Orders;
 using Empiria.Parties;
-using Empiria.Services;
-using Empiria.StateEnums;
 using Empiria.Trade.Core;
 using Empiria.Trade.Core.UsesCases;
 using Empiria.Trade.Financial.Adapters;
@@ -394,10 +392,10 @@ namespace Empiria.Trade.Sales.UseCases {
       fields.OrderNumber = order.OrderNo;
       fields.MapToOrderFields(order.OrderType);
 
-      //SalesOrderItemsData.CancelOrderItems(order.Id);
-
       order.Update(fields);
       order.Save();
+
+      UpdateRemovedItems(order);
 
       foreach (var item in order.SalesOrderItems) {
 
@@ -405,8 +403,20 @@ namespace Empiria.Trade.Sales.UseCases {
       }
 
       return GetSalesOrder(orderUID, QueryType.Sales);
+    }
 
-      //return SalesOrderMapper.Map(order);
+    private void UpdateRemovedItems(SalesOrder order) {
+
+      var actualItems = SalesOrderItemsData.GetOrderItems(order.Id);
+
+      foreach (var actualItem in actualItems) {
+        
+        var removableItem = order.SalesOrderItems.Find(x => x.Id == actualItem.OrderItemId);
+        if (removableItem == null) {
+          
+          SalesOrderItemsData.CancelOrderItems(order.Id, actualItem.OrderItemId);
+        }
+      }
     }
 
     #endregion Use cases
@@ -526,14 +536,14 @@ namespace Empiria.Trade.Sales.UseCases {
         if (productExistence < fields.Quantity) {
 
           Assertion.EnsureNoReachThisCode($"No hay existencia suficiente del producto " +
-            $"{product.InternalCode} {product.Name}");
+            $"{product.InternalCode}");
         }
 
-        Assertion.Require(fields.Discount1 >= 0 && fields.Discount1 <= 100, $"El Descuento 1 del producto " +
-                          $"{product.InternalCode} no puede ser menor a 0% ni mayor a 100%");
+        Assertion.Require(fields.Discount1 >= 0 && fields.Discount1 <= 10, $"El Descuento 1 del producto " +
+                          $"{product.InternalCode} no puede ser menor a 0% ni mayor a 10%");
 
-        Assertion.Require(fields.Discount2 >= 0 && fields.Discount2 <= 100, $"El Descuento 2 del producto " +
-                          $"{product.InternalCode} no puede ser menor a 0% ni mayor a 100%");
+        Assertion.Require(fields.Discount2 >= 0 && fields.Discount2 <= 5, $"El Descuento 2 del producto " +
+                          $"{product.InternalCode} no puede ser menor a 0% ni mayor a 5%");
       }
 
     }
