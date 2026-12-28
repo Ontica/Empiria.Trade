@@ -10,6 +10,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Xml;
 using Empiria.Billing.SATMexicoImporter;
 using Empiria.Financial;
@@ -36,11 +37,15 @@ namespace Empiria.Trade.Sales.UseCases {
 
     #region Public methods
 
-    public void CreateSalesOrderBill(string orderUID) {
+    public string CreateSalesOrderBill(string orderUID) {
 
       SalesOrder order = GetSalesOrder(orderUID);
 
-      MapToBillDocument(order);
+      XmlDocument xmlDoc = MapToBillDocument(order);
+
+      xmlDoc.Save($@"E:\Xml_Test\{order.OrderNo}_cfdi_test.xml");
+
+      return Convert.ToBase64String(Encoding.UTF8.GetBytes(xmlDoc.OuterXml));
     }
 
     #endregion Public methods
@@ -59,21 +64,21 @@ namespace Empiria.Trade.Sales.UseCases {
     }
 
 
-    private void MapToBillDocument(SalesOrder order) {
+    private XmlDocument MapToBillDocument(SalesOrder order) {
 
       FixedList<SATBillConceptDto> _conceptos = MapToConceptosData(order.SalesOrderItems);
 
-      var creator = new SATBillXmlCreator();
       SATBillDto bill = new SATBillDto() {
         DatosGenerales = MapToGeneralData(order),
         Emisor = MapToEmisorData(order),
         Receptor = MapToReceptorData(order),
         Conceptos = _conceptos,
-        //GeneralTaxes = MapToImpuestosGeneralesData(order, _conceptos),
+        GeneralTaxes = MapToImpuestosGeneralesData(order, _conceptos),
       };
 
-      XmlDocument sut = creator.CreateXmlDocument(bill);
-      sut.Save($@"E:\Xml_Test\{order.OrderNo}_cfdi_test.xml");
+      var creator = new SATBillXmlCreator();
+      
+      return creator.CreateXmlDocument(bill);
     }
 
 
@@ -81,11 +86,42 @@ namespace Empiria.Trade.Sales.UseCases {
                                                                FixedList<SATBillConceptDto> conceptos) {
       var impuestosGenerales = new SATBillGeneralTaxesDto();
 
-      var tiposImpuestos = conceptos.GroupBy(x => x.Impuestos);
+      var tiposImpuestos = conceptos.SelectMany(x => x.Impuestos).ToList();
+      var traslados = tiposImpuestos.FindAll(x => x.MetodoAplicacion == Billing.BillTaxMethod.Traslado);
+      var retenciones = tiposImpuestos.FindAll(x => x.MetodoAplicacion == Billing.BillTaxMethod.Retencion);
 
-      foreach (var tipoImpuesto in tiposImpuestos) {
-        
+      impuestosGenerales.TotalImpuestosTrasladados = traslados.Sum(x => x.Importe);
+      impuestosGenerales.TotalImpuestosRetenidos = retenciones.Sum(x => x.Importe);
+
+      List<SATBillTaxDto> impuestos = new List<SATBillTaxDto>();
+
+      if (impuestosGenerales.TotalImpuestosTrasladados > 0) {
+
+        SATBillTaxDto _traslado = new SATBillTaxDto {
+          Base = traslados.Sum(x => x.Base),
+          Impuesto = "002", //TODO CUAL APLICA
+          TipoFactor = "Tasa", //TODO CUAL APLICA
+          TasaOCuota = traslados.First().TasaOCuota,
+          Importe = traslados.Sum(x=>x.Importe),
+          MetodoAplicacion = Billing.BillTaxMethod.Traslado
+        };
+        impuestos.Add(_traslado);
       }
+
+      if (impuestosGenerales.TotalImpuestosRetenidos > 0) {
+
+        SATBillTaxDto _retencion = new SATBillTaxDto {
+          //Base = retenciones.Sum(x => x.Base),
+          Impuesto = "002", //TODO CUAL APLICA
+          //TipoFactor = "Tasa", //TODO CUAL APLICA
+          //TasaOCuota = retenciones.First().TasaOCuota,
+          Importe = retenciones.Sum(x => x.Importe),
+          MetodoAplicacion = Billing.BillTaxMethod.Retencion
+        };
+        impuestos.Add(_retencion);
+      }
+
+      impuestosGenerales.Impuestos = impuestos.ToFixedList();
 
       return impuestosGenerales;
     }
@@ -98,16 +134,16 @@ namespace Empiria.Trade.Sales.UseCases {
       foreach (var item in salesOrderItems) {
 
         var billConcept = new SATBillConceptDto() {
-          ClaveProdServ = "31161727", // CREAR CATALOGO SAT
+          ClaveProdServ = item.ProductEntry.ClaveProdServSAT,
           Cantidad = item.Quantity,
           ClaveUnidad = "H87", // CREAR CATALOGO SAT
           Unidad = item.ProductUnit.Name,
           Descripcion = item.ProductEntry.Description,
           ValorUnitario = item.UnitPrice,
-          Importe = item.Subtotal,
+          Importe = item.ItemSubtotal,
           Descuento = item.DiscountsTotal,
           NoIdentificacion = item.ProductCode,
-          ObjetoImp ="02", 
+          ObjetoImp = "02",
           Impuestos = MapImpuestosDeConcepto(item) // TODO IDENTIFICAR TRASLADO Y RETENCION
         };
 
@@ -123,11 +159,11 @@ namespace Empiria.Trade.Sales.UseCases {
 
       SATBillTaxDto tax = new SATBillTaxDto {
         MetodoAplicacion = Billing.BillTaxMethod.Traslado,
-        Base = item.Subtotal, // base = subtotal - descuento
+        Base = item.ItemSubtotal, // base = subtotal - descuento
         Impuesto = "002",
         TipoFactor = "Tasa",
-        TasaOCuota = 0.160000M,
-        Importe = item.Subtotal / 0.160000M //importe = base / tasaOCuota
+        TasaOCuota = item.IVA,
+        Importe = item.TaxesIVA //importe = base / tasaOCuota
       };
       taxes.Add(tax);
 
