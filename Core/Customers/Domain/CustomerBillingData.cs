@@ -11,6 +11,7 @@ using System;
 using System.Linq;
 using Empiria.Billing;
 using Empiria.Parties;
+using Empiria.Payments;
 using Empiria.StateEnums;
 using Empiria.Trade.Core.Data;
 
@@ -68,25 +69,25 @@ namespace Empiria.Trade.Core {
 
 
     [DataField("Tax_Regime_Id")]
-    public int RegimenFiscal {
+    public BillTaxRegime RegimenFiscal {
       get; private set;
     }
 
 
     [DataField("CFDI_Usage_Id")]
-    public string CFDIUsage {
+    public BillCFDIUsage CFDIUsage {
       get; private set;
     }
 
 
     [DataField("Payment_Method_Id")]
-    public string PaymentMethod {
+    public PaymentMethod PaymentMethod {
       get; private set;
     }
 
 
     [DataField("Payment_Form_Id")]
-    public string PaymentForm {
+    public BillPaymentForm PaymentForm {
       get; private set;
     }
 
