@@ -33,12 +33,20 @@ namespace Empiria.Trade.Sales.Adapters {
       get; set;
     }
 
+    public decimal BaseUnitQuantity {
+      get; internal set;
+    }
+
     public decimal SalesPrice {
       get; set;
     }
 
     public string DiscountPolicy {
       get; set;
+    }
+
+    public decimal ItemAmount {
+      get; internal set;
     }
 
     public decimal Discount1 {
@@ -68,11 +76,6 @@ namespace Empiria.Trade.Sales.Adapters {
     public ProductDto Product {
       get; set;
     }
-
-    public decimal BaseUnitQuantity {
-      get; internal set;
-    }
-
 
     #endregion
 

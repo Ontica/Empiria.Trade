@@ -522,12 +522,13 @@ namespace Empiria.Trade.Core {
 
       foreach (SalesOrderItem item in this.SalesOrderItems) {
 
+        //this.ItemsTotal += item.TotalAmount;
         this.ItemsTotal += item.ItemSubtotal;
         this.Shipment += item.Shipment;
-        this.Discount += item.Discount;
+        this.Discount += item.ItemDiscountAmount + item.AdditionalDiscountAmount;
         this.Tax += item.TaxesIVA;
       }
-      this.OrderTotal += this.ItemsTotal + this.Tax + this.Shipment - this.Discount;
+      this.OrderTotal += this.ItemsTotal + this.Tax + this.Shipment;
     }
 
     #endregion Helpers

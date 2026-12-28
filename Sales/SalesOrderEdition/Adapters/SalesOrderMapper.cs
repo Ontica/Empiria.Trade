@@ -136,6 +136,7 @@ namespace Empiria.Trade.Sales.Adapters {
         PaymentConditions = order.PaymentConditions,
         ItemsCount = order.ItemsCount,
         ItemsTotal = order.ItemsTotal,
+        Discount = order.Discount,
         Shipment = order.Shipment,
         Taxes = order.Tax,
         OrderTotal = order.OrderTotal,

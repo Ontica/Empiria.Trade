@@ -142,10 +142,14 @@ namespace Empiria.Trade.Sales.Adapters {
       get; internal set;
     }
 
-    public decimal OrderTotal {
+    public decimal Discount {
       get; internal set;
     }
 
+    public decimal OrderTotal {
+      get; internal set;
+    }
+    
   } // class Data
 
 

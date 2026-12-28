@@ -35,9 +35,9 @@ namespace Empiria.Trade.Tests.Sales {
 
       var salesOrderUseCase = SalesOrderBillingUseCases.UseCaseInteractor();
 
-      salesOrderUseCase.CreateSalesOrderBill("471326e4-ebdf-4ed1-9d95-216b68bf0136");
+      string xmlB64 = salesOrderUseCase.CreateSalesOrderBill("471326e4-ebdf-4ed1-9d95-216b68bf0136");
 
-      Assert.True(true);
+      Assert.NotNull(xmlB64);
     }
 
 
@@ -75,7 +75,7 @@ namespace Empiria.Trade.Tests.Sales {
 
       var salesOrderUseCase = SalesOrderUseCases.UseCaseInteractor();
 
-      var sut = (SalesOrderDto) salesOrderUseCase.GetSalesOrder("471326e4-ebdf-4ed1-9d95-216b68bf0136", QueryType.Sales);
+      var sut = (SalesOrderDto) salesOrderUseCase.GetSalesOrder("073b00c9-d756-4071-96e5-affa59446f7e", QueryType.Sales);
 
       Assert.NotNull(sut);
     }
@@ -140,7 +140,7 @@ namespace Empiria.Trade.Tests.Sales {
       SalesOrderFields orderFields = GetSalesOrderFields();
 
       var useCase = SalesOrderUseCases.UseCaseInteractor();
-      var sut = useCase.UpdateSalesOrder("6b800588-eb07-4610-9179-f454237f4d38", orderFields);
+      var sut = useCase.UpdateSalesOrder("073b00c9-d756-4071-96e5-affa59446f7e", orderFields);
 
       Assert.NotNull(sut);
     }
@@ -270,14 +270,14 @@ namespace Empiria.Trade.Tests.Sales {
     private SalesOrderFields GetSalesOrderFields() {
 
       return new SalesOrderFields {
-        UID = "",
-        CustomerUID = "c74f0f44-39a4-4f8b-8e0a-7853909648b7",
-        CustomerContactUID = "5dc570bd-8653-4ade-a869-0540fc391f49",
-        CustomerAddressUID = "4886782b-fefa-48fd-8cf0-e4412dd94753",
+        UID = "073b00c9-d756-4071-96e5-affa59446f7e",
+        CustomerUID = "b93a9627-39a0-479a-8c94-21d2c9723455",
+        CustomerContactUID = "12a7591f-df22-4616-b0f1-b9738ec38d6b",
+        CustomerAddressUID = "1cae479a-1574-423a-bfb9-a158dff6a4e1",
         SalesAgentUID = "7dc0b0bb-cac3-469e-8da9-309efda127ef",
-        SupplierUID = "70eb425e-0a72-44cf-ab16-47d385dc92c8",
+        SupplierUID = "4c0c43e4-8bdc-4b7d-b91e-3fb385441120",
         PaymentConditions = "Credito",
-        OrderNumber = "P-LUAHG9G1FF",
+        OrderNumber = "P-EC9EZCMOUU",
         ShippingMethod = ShippingMethods.Paqueteria,
         ParcelSupplierUID = "4ca3efd0-5397-4291-bc37-5d61b4bdfd64", //"4ca3efd0-5397-4291-bc37-5d61b4bdfd64",
         //OrderTime = DateTime.Now,
@@ -293,31 +293,29 @@ namespace Empiria.Trade.Tests.Sales {
       List<SalesOrderItemsFields> itemsFields = new List<SalesOrderItemsFields>();
 
       var fields = new SalesOrderItemsFields {
-        //OrderItemUID = "f0df9117-7730-420a-9b07-a32caf089bb5",
-        VendorProductUID = "ccd76530-88aa-4498-91ea-106aadc93acd",
-        Quantity = 1,
-        UnitPrice = 19.91237m,
-        //DiscountPolicy = "",
+        OrderItemUID = "52dc01ae-1ef7-4b12-8f98-750fe7d3171e",
+        VendorProductUID = "cc7a63a1-6886-4c5a-a802-8366563d1c49",
+        Quantity = 5,
+        UnitPrice = 1.80741m,
+        DiscountPolicy = "",
         Discount1 = 10,
-        Discount2 = 5,
-        //Subtotal = 105.15585m,
-        Notes = "N/A"
+        Discount2 = 0,
+        Subtotal = 5.42223m
       };
 
       itemsFields.Add(fields);
 
-      //var fields2 = new SalesOrderItemsFields {
-      ////  OrderItemUID = "0c9c4c0d-c73d-469e-8e15-f8568b13ae15",
-      ////  VendorProductUID = "43a90f2f-9126-4137-a115-8160d820cd97",
-      //  Quantity = 1m,
-      //  UnitPrice = 7.01039m,
-      ////  DiscountPolicy = "",
-      ////  //Discount = 0,
-      ////  Discount2 = 12,
-      ////  Subtotal = 51.9926528m,
-      ////  Notes = "NOTAS DE PRODUCTO 2"
-      //};
-      //itemsFields.Add(fields2);
+      var fields2 = new SalesOrderItemsFields {
+        OrderItemUID = "d304d013-ae2c-4767-9f88-1e12b40ff5d2",
+        VendorProductUID = "488707a1-924f-483c-8429-d02975cd0b56",
+        Quantity = 5,
+        UnitPrice = 1.00674m,
+        DiscountPolicy = "",
+        Discount1 = 0,
+        Discount2 = 0,
+        Subtotal = 8.05392m
+      };
+      itemsFields.Add(fields2);
 
       return new FixedList<SalesOrderItemsFields>(itemsFields);
     }

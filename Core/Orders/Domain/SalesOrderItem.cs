@@ -9,6 +9,7 @@
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 using System;
 using System.Linq;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Empiria.Orders;
 using Empiria.Products;
 using Empiria.Trade.Products;
@@ -80,18 +81,8 @@ namespace Empiria.Trade.Core {
     }
 
 
-    public decimal IVA {
-      get {
-        return ExtData.Get("iva", 0.16M);
-      }
-      private set {
-        ExtData.SetIfValue("iva", value);
-      }
-    }
-
-
-    public decimal TaxesIVA {
-      get; protected set;
+    public decimal BaseUnitQuantity {
+      get; private set;
     }
 
 
@@ -110,8 +101,8 @@ namespace Empiria.Trade.Core {
     }
 
 
-    public decimal ItemDiscount {
-      get; private set;
+    public decimal ItemAmount {
+      get; set;
     }
 
 
@@ -120,13 +111,18 @@ namespace Empiria.Trade.Core {
     }
 
 
-    public decimal Shipment {
-      get; protected set;
+    public decimal ItemDiscount {
+      get; private set;
     }
 
 
-    public decimal ItemTotal {
+    public decimal ItemDiscountAmount {
       get; private set;
+    }
+
+
+    public decimal Shipment {
+      get; protected set;
     }
 
 
@@ -135,12 +131,34 @@ namespace Empiria.Trade.Core {
     } = string.Empty;
 
 
+    public decimal AdditionalDiscountAmount {
+      get; private set;
+    }
+
+
     public decimal AdditionalDiscount {
       get {
         return ExtData.Get<decimal>("additionalDiscount", 0);
       }
       private set {
         ExtData.SetIfValue("additionalDiscount", value);
+      }
+    }
+
+
+    public decimal IVA {
+      get {
+        return ExtData.Get<decimal>("iva", 0.16M);
+      }
+      private set {
+        ExtData.SetIfValue("iva", value);
+      }
+    }
+
+
+    public decimal TaxesIVA {
+      get {
+        return this.ItemSubtotal * this.IVA;
       }
     }
 
@@ -154,11 +172,10 @@ namespace Empiria.Trade.Core {
       }
     }
 
-
     public SalesOrderItemsFields ItemFields {
       get; set;
     } = new SalesOrderItemsFields();
-
+    
     #endregion Public properties
 
     #region Public methods
@@ -188,18 +205,23 @@ namespace Empiria.Trade.Core {
       this.OrderItemUID = fields.OrderItemUID;
       this.Notes = String.IsNullOrEmpty(fields.Notes) ? string.Empty : fields.Notes;
       this.ItemQuantity = fields.Quantity;
+      this.BaseUnitQuantity = this.ItemQuantity * this.ProductEntry.PackingSmallBag;
       this.ProductUnitPrice = unitPrice;
       this.ItemUnitPrice = unitPrice; //(this.ProductEntry.PackingSmallBag * fields.Quantity) * unitPrice;
       this.SalesPrice = GetSalesPrice();
       //this.DiscountPolicy = GetDiscount().ToString();
       this.ItemDiscount = fields.Discount1; //GetDiscount();
       this.AdditionalDiscount = fields.Discount2;
-      this.ItemSubtotal = GetSubtotal();
+      
       this.Shipment = 0;
-      this.IVA = 16 / 100;
-      this.TaxesIVA = this.ItemSubtotal * this.IVA;
-      this.ItemTotal = this.ItemSubtotal + this.TaxesIVA + this.Shipment;
       this.ItemFields = fields;
+
+      this.ItemAmount = this.BaseUnitQuantity * this.ItemUnitPrice;
+      this.ItemDiscountAmount = this.ItemAmount * (this.ItemDiscount / 100);
+      this.AdditionalDiscountAmount = (this.ItemAmount - this.ItemDiscountAmount) *
+                                      (AdditionalDiscount / 100);
+
+      this.ItemSubtotal = ItemAmount - (this.ItemDiscountAmount + this.AdditionalDiscountAmount);
     }
 
 
@@ -217,18 +239,23 @@ namespace Empiria.Trade.Core {
 
       var orderItems = SalesOrderItemsData.GetOrderItems(orderId);
 
-      foreach (SalesOrderItem orderItem in orderItems) {
-        orderItem.ItemQuantity = orderItem.Quantity;
-        orderItem.ItemUnitPrice = orderItem.UnitPrice;
-        orderItem.SalesPrice = orderItem.UnitPrice;
-        orderItem.ItemDiscount = orderItem.Discount;
+      foreach (SalesOrderItem item in orderItems) {
+        item.ItemQuantity = item.Quantity;
+        item.BaseUnitQuantity = item.ItemQuantity * item.ProductEntry.PackingSmallBag;
+        
+        item.ItemUnitPrice = item.UnitPrice;
+        item.SalesPrice = item.UnitPrice;
+        item.ItemDiscount = item.Discount;
+        item.DiscountPolicy = string.Empty;
 
-        orderItem.DiscountPolicy = string.Empty;
-        orderItem.ItemSubtotal = CalculeSubtotal(orderItem);
+        item.ItemAmount = item.BaseUnitQuantity * item.ItemUnitPrice;
+        item.ItemDiscountAmount = item.ItemAmount * (item.ItemDiscount / 100);
+        item.AdditionalDiscountAmount = (item.ItemAmount - item.ItemDiscountAmount) *
+                                             (item.AdditionalDiscount / 100);
 
-        orderItem.TaxesIVA = orderItem.ItemSubtotal * 0.16M;
+        item.ItemSubtotal = item.ItemAmount - (item.ItemDiscountAmount +
+                                                          item.AdditionalDiscountAmount);
       }
-
       return orderItems;
     }
 

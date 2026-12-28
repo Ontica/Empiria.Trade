@@ -191,6 +191,16 @@ namespace Empiria.Trade.Products {
     }
 
 
+    public string ClaveProdServSAT {
+      get {
+        return ExtensionData.Get("ClaveProdServSAT", string.Empty);
+      }
+      private set {
+        ExtensionData.SetIfValue("ClaveProdServSAT", value);
+      }
+    }
+
+
     public FixedList<Attributes> ProductAttributes {
       get {
         return GetProductAttributes();
