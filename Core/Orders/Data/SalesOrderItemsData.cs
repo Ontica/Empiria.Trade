@@ -26,8 +26,15 @@ namespace Empiria.Trade.Core {
     }
 
 
-    static public void CancelOrderItems(int orderId) {
-      var sql = $"UPDATE TRDOrderItems SET OrderItemStatus = 'X' WHERE orderId = {orderId}";
+    static public void CancelOrderItems(int orderId, int orderItemId=0) {
+
+      string orderItemFilter = string.Empty;
+      if (orderItemId != 0) {
+        orderItemFilter = $"AND Order_Item_Id IN ({orderItemId})";
+      }
+      var sql = $"UPDATE OMS_Order_Items SET Order_Item_Status = 'X' " +
+                $"WHERE Order_Item_Order_Id = {orderId} " +
+                $"{orderItemFilter}";
 
       var op = DataOperation.Parse(sql);
 
