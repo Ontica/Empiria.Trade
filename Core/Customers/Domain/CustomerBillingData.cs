@@ -18,7 +18,7 @@ using Empiria.Trade.Core.Data;
 namespace Empiria.Trade.Core {
 
   /// <summary>class CustomerBillingData</summary>
-  internal class CustomerBillingData : BaseObject {
+  public class CustomerBillingData : BaseObject {
 
     #region Constructors and parsers
 
@@ -107,7 +107,7 @@ namespace Empiria.Trade.Core {
     }
 
 
-    static internal CustomerBillingData GetBillingData(int customerId) {
+    static public CustomerBillingData GetBillingData(int customerId) {
 
       return CustomerContactData.GetCustomerBillingData(customerId).FirstOrDefault();
     }

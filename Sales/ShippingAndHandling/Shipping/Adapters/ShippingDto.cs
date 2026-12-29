@@ -96,7 +96,7 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
     }
 
 
-    public string CustomerZipCode {
+    public string TaxID {
       get; internal set;
     }
 
@@ -207,7 +207,7 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
     }
 
 
-    public string CustomerZipCode {
+    public string TaxID {
       get; internal set;
     }
 
