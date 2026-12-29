@@ -91,6 +91,11 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
     }
 
 
+    public string CustomerContact {
+      get; set;
+    }
+
+
     public string CustomerZipCode {
       get; internal set;
     }
@@ -193,6 +198,11 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
 
 
     public INamedEntity Customer {
+      get; internal set;
+    }
+
+
+    public string CustomerContact {
       get; internal set;
     }
 

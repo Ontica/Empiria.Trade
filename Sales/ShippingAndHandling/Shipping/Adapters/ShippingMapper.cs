@@ -79,13 +79,15 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
       var customer = entry.Customer != null ? entry.Customer : Party.Parse(-1);
 
       var customerAddress = CustomerAddress.GetAddresses(customer.Id).FirstOrDefault();
+      var customerContact = CustomerContact.GetContacts(customer.Id).FirstOrDefault();
 
       var _customerAddress = $"{customerAddress.Address1}, " +
                               $"{customerAddress.Address2}";
 
       var shippingDto = new ShippingEntryDto {
         Customer = new NamedEntityDto(customer.UID, customer.Name),
-        CustomerZipCode = customer.ExtendedData.Get("CP","XXXX1"),
+        CustomerContact = customerContact.Name,
+        CustomerZipCode = customer.ExtendedData.Get("CP", "XXXX1"),
         CustomerAddress = $"{customerAddress.Address1}, {customerAddress.Address2}",
         CustomerCode = customer.ExtendedData.Get("userCode", "00000"),
         ShippingUID = entry.Id == -1 ? "" : entry.ShippingOrderUID,
@@ -126,15 +128,17 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
 
         var salesAgent = shippingOrderItem.SalesOrder.SalesAgent =
                           Party.Parse(shippingOrderItem.SalesOrder.SalesAgentId);
-
+        
+        var customerContact = shippingOrderItem.SalesOrder.GetCustomerContact();
         var customerAddress = shippingOrderItem.SalesOrder.GetCustomerAddress();
 
         var shippingOrderItemDto = new ShippingOrderItemDto();
-
         shippingOrderItemDto.OrderUID = shippingOrderItem.SalesOrder.UID;
         shippingOrderItemDto.OrderNumber = shippingOrderItem.SalesOrder.OrderNo;
         shippingOrderItemDto.OrderTotal = shippingOrderItem.OrderTotal;
+
         shippingOrderItemDto.Customer = shippingOrderItem.SalesOrder.Beneficiary.MapToNamedEntity();
+        shippingOrderItemDto.CustomerContact = customerContact.Name;
         shippingOrderItemDto.CustomerZipCode = shippingOrderItem.SalesOrder.Beneficiary.ExtendedData.Get("CP", "XXXX1");
         shippingOrderItemDto.CustomerAddress = $"{customerAddress.Address1}, {customerAddress.Address2}";
         shippingOrderItemDto.CustomerCode = shippingOrderItem.SalesOrder.Beneficiary.ExtendedData.Get("userCode", "00000");
