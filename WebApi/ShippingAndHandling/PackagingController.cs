@@ -112,14 +112,14 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
 
 
     [HttpPut]
-    [Route("v4/trade/orders/pickings/{pickingUID:guid}/picking")]
-    public SingleObjectModel UpdatePicking([FromUri] string pickingUID) {
-
-      Assertion.RequireFail("Funcionalidad en proceso de desarrollo");
+    //[Route("v4/trade/orders/pickings/{pickingUID:guid}/picking")]
+    [Route("v4/trade/orders/pickings/{pickingUID:guid}")]
+    public SingleObjectModel UpdatePicking([FromUri] string pickingUID,
+                                           [FromBody] InventoryOrderFields fields) {
 
       using (var usecases = PackagingUseCases.UseCaseInteractor()) {
 
-        ISalesOrderDto packagingHolder = usecases.UpdatePickingEntry(pickingUID);
+        ISalesOrderDto packagingHolder = usecases.UpdatePickingEntry(pickingUID, fields);
 
         return new SingleObjectModel(this.Request, packagingHolder);
       }

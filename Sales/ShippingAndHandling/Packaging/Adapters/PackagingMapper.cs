@@ -8,9 +8,11 @@
 *                                                                                                            *
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 
+using System;
 using System.Collections.Generic;
-
+using System.Linq;
 using Empiria.Locations;
+using Empiria.StateEnums;
 using Empiria.Trade.Core;
 using Empiria.Trade.Core.Catalogues;
 using Empiria.Trade.Packaging.UseCases;
@@ -39,6 +41,8 @@ namespace Empiria.Trade.Packaging.Adapters {
 
       foreach (var inventoryOrder in inventoryOrders) {
 
+        string packagingStatus = GetPackagingProcessStatus(order, inventoryOrder.UID);
+
         var dto = new BaseSalesOrderPackingDto {
           UID = order.OrderUID,
           PickingUID = inventoryOrder.UID,
@@ -52,14 +56,14 @@ namespace Empiria.Trade.Packaging.Adapters {
           SalesAgentName = order.Responsible.Name,
           SupplierName = order.Provider.Name,
           OrderTotal = order.OrderTotal,
-          StatusName = EnumExtensions.GetPackingStatusName(order.SalesOrderProcessStatus.ToString())
+          StatusName = packagingStatus // EnumExtensions.GetPackingStatusName(order.SalesOrderProcessStatus.ToString())
         };
         returnedPickings.Add(dto);
       }
       return returnedPickings.ToFixedList();
     }
 
-
+    
     static public ISalesOrderDto MapPackagingHolderForPicking(SalesOrder order, PackingEntry packaging) {
 
       var dto = new PackagingHolderDto {
@@ -91,6 +95,18 @@ namespace Empiria.Trade.Packaging.Adapters {
 
     #region Private methods
 
+    static private string GetPackagingProcessStatus(SalesOrder order, string pickingUID) {
+
+      var packagings = PackagingData.GetPackagingEntriesByOrder(order.UID, pickingUID);
+      var closedPackagings = packagings.Where(x => x.Status == EntityStatus.Closed).Count();
+
+      if (closedPackagings < packagings.Count() || packagings.Count() == 0) {
+
+        return "En proceso";
+      }
+
+      return "Surtido";
+    }
 
     #endregion Private methods
 

@@ -13,6 +13,7 @@ using System.Linq;
 using Empiria.Services;
 using Empiria.StateEnums;
 using Empiria.Trade.Core;
+using Empiria.Trade.Inventory.UseCases;
 using Empiria.Trade.Packaging.Adapters;
 using Empiria.Trade.Sales;
 using Empiria.Trade.Sales.Adapters;
@@ -174,8 +175,10 @@ namespace Empiria.Trade.Packaging.UseCases {
     }
 
 
-    public ISalesOrderDto UpdatePickingEntry(string pickingUID) {
-      //TODO PICKING UPDATE
+    public ISalesOrderDto UpdatePickingEntry(string pickingUID, InventoryOrderFields fields) {
+      
+      var inventoryUseCases = new InventoryOrderUseCases();
+      inventoryUseCases.UpdateInventoryOrder(pickingUID, fields);
 
       return GetPackagingHolder(pickingUID);
     }
