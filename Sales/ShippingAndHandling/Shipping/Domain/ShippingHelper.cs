@@ -131,7 +131,6 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Domain {
                                   $"{shipping.DeliveryDate.ToString("yyMMdd")}-" +
                                   $"{shipping.ShippingOrderId.ToString().PadLeft(6, '0')}";
       }
-
     }
 
 

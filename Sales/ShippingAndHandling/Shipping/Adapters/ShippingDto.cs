@@ -91,6 +91,21 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
     }
 
 
+    public string CustomerZipCode {
+      get; internal set;
+    }
+
+
+    public string CustomerAddress {
+      get; set;
+    }
+
+
+    public string CustomerCode {
+      get; set;
+    }
+
+
     public int OrdersCount {
       get; internal set;
     }
@@ -182,6 +197,21 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
     }
 
 
+    public string CustomerZipCode {
+      get; internal set;
+    }
+
+
+    public string CustomerAddress {
+      get; set;
+    }
+
+
+    public string CustomerCode {
+      get; set;
+    }
+
+
     public INamedEntity Vendor {
       get; internal set;
     }
@@ -195,7 +225,7 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
     public MediaData BillingMedia {
       get; internal set;
     }
-
+    
   }
 
 

@@ -274,7 +274,7 @@ namespace Empiria.Trade.Tests {
       var usecases = ShippingUseCases.UseCaseInteractor();
 
       ShippingDto sut = usecases.GetShippingOrder(
-        "ea9ea9a0-1de6-4bba-be58-c552525abe97", ShippingQueryType.Shipping);
+        "c3f4dc32-d7ed-41f0-88b0-e5abe5530ea6", ShippingQueryType.Delivery);
 
       Assert.NotNull(sut);
     }
