@@ -24,10 +24,10 @@ namespace Empiria.Trade.Core.Adapters {
         NombreRazonSocial = billingData.NombreRazonSocial,
         CodigoPostalFiscal = billingData.CodigoPostalFiscal,
         Email = billingData.Email,
-        RegimenFiscal = billingData.RegimenFiscal.Name != "-1" ? billingData.RegimenFiscal.Name : "",
-        UsoCFDI = billingData.CFDIUsage.Name != "-1" ? billingData.CFDIUsage.Name : "",
-        MetodoPago = billingData.PaymentMethod.Name != "-1" ? billingData.PaymentMethod.Name : "",
-        FormaPago = billingData.PaymentForm.Name != "-1" ? billingData.PaymentForm.Name : ""
+        RegimenFiscal = billingData.RegimenFiscal.UID != "-1" ? billingData.RegimenFiscal.UID : "",
+        UsoCFDI = billingData.CFDIUsage.UID != "-1" ? billingData.CFDIUsage.UID : "",
+        MetodoPago = billingData.PaymentMethod.UID != "-1" ? billingData.PaymentMethod.UID : "",
+        FormaPago = billingData.PaymentForm.UID != "-1" ? billingData.PaymentForm.UID : ""
       };
     }
 

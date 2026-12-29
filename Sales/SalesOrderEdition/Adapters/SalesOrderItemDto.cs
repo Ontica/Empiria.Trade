@@ -45,10 +45,7 @@ namespace Empiria.Trade.Sales.Adapters {
       get; set;
     }
 
-    public decimal ItemAmount {
-      get; internal set;
-    }
-
+    
     public decimal Discount1 {
       get; set;
     }

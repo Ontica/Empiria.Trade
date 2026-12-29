@@ -244,7 +244,7 @@ namespace Empiria.Trade.Core {
         item.BaseUnitQuantity = item.ItemQuantity * item.ProductEntry.PackingSmallBag;
         
         item.ItemUnitPrice = item.UnitPrice;
-        item.SalesPrice = item.UnitPrice;
+        item.SalesPrice = item.BaseUnitQuantity * item.ItemUnitPrice;
         item.ItemDiscount = item.Discount;
         item.DiscountPolicy = string.Empty;
 
@@ -288,7 +288,7 @@ namespace Empiria.Trade.Core {
 
 
     private decimal GetSalesPrice() {
-      return (this.ItemQuantity * this.ItemUnitPrice);
+      return (this.BaseUnitQuantity * this.ItemUnitPrice);
     }
 
 

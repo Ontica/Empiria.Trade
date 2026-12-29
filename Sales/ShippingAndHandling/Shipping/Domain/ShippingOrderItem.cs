@@ -162,7 +162,7 @@ namespace Empiria.Trade.Sales {
     public decimal TotalVolume {
       get; set;
     }
-
+    
   } // class OrderPackageForShipping
 
 

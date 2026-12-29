@@ -30,7 +30,6 @@ namespace Empiria.Trade.Sales.Adapters {
         UnitPrice = orderItem.ItemUnitPrice,
         BaseUnitQuantity = orderItem.BaseUnitQuantity,
         SalesPrice = orderItem.SalesPrice,
-        ItemAmount = orderItem.ItemAmount,
         DiscountPolicy = orderItem.DiscountPolicy,
         Discount1 = orderItem.ItemDiscount,
         Discount2 = orderItem.AdditionalDiscount,

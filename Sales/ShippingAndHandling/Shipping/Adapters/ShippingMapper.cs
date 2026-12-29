@@ -61,6 +61,7 @@ namespace Empiria.Trade.Sales.ShippingAndHandling.Adapters {
       var packagesDto = new List<PackageForShippingDto>();
 
       foreach (var orderPackage in orderPackages) {
+
         var packageDto = new PackageForShippingDto();
         packageDto.PackingItemUID = orderPackage.PackingItemUID;
         packageDto.PackageID = orderPackage.PackageID;
