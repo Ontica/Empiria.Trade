@@ -10,6 +10,7 @@
 
 using Empiria.Office;
 using Empiria.Storage;
+using Empiria.Trade.Core;
 using Empiria.Trade.Sales.ShippingAndHandling.Adapters;
 using System;
 using System.IO;
@@ -61,7 +62,7 @@ namespace Empiria.Trade.Reporting {
           for (int packageIndex = 0; packageIndex < packages.Length; packageIndex++) {
             string packageId = $"{packageIndex + 1}/{packages.Length}";
 
-            packageHtml.Append(BuildPackageHtml(packageTemplate, shipping, packageId, $"Tarima {palletId}"));
+            packageHtml.Append(BuildPackageHtml(packageTemplate, shipping, packageId, $"{palletIndex + 1}"));
           }
 
           palletHtml.Append(BuildPalletHtml(palletTemplate, shipping, palletId, packages.Length.ToString()));
@@ -99,6 +100,15 @@ namespace Empiria.Trade.Reporting {
       html.Replace("{{PALLET.SACKS}}", "0");
       html.Replace("{{PALLET.CONTENT}}", "Por definir");
 
+      var barcode = $"{shipping.ShippingData.DeliveryNumber}-T{palletId}";
+      
+      //var barcodeFileName = GetBarcodeFileName(barcode);
+      //SaveBarcode(barcode, barcodeFileName);
+      //var barcodeFile = BarcodeToFileDto(barcodeFileName);
+
+      html.Replace("{{BARCODE.IMAGE}}", "http://192.168.1.209/trade.output.files/shipping.barcode/demo.png");
+      html.Replace("{{BARCODE.VALUE}}", barcode);
+
       return html.ToString();
     }
 
@@ -109,7 +119,18 @@ namespace Empiria.Trade.Reporting {
 
       html = BuildHeader(html, shipping);
       html.Replace("{{PACKAGE_NO}}", packageId);
-      html.Replace("{{PACKAGE_PALLET}}", packagePalletId);
+      html.Replace("{{PACKAGE_PALLET}}", packagePalletId != null ? "Tarima " + packagePalletId : "");
+
+      var packageName = packagePalletId != null ? $"T{packagePalletId}-P{packageId}" : $"P{packageId}";
+
+      var barcode = $"{shipping.ShippingData.DeliveryNumber}-{packageName}";
+      
+      //var barcodeFileName = GetBarcodeFileName(barcode);
+      //SaveBarcode(barcode, barcodeFileName);
+      //var barcodeFile = BarcodeToFileDto(barcodeFileName);
+
+      html.Replace("{{BARCODE.IMAGE}}", "http://192.168.1.209/trade.output.files/shipping.barcode/demo.png");
+      html.Replace("{{BARCODE.VALUE}}", barcode);
 
       return html.ToString();
     }
@@ -127,15 +148,15 @@ namespace Empiria.Trade.Reporting {
       html.Replace("{{SUPPLIER.CODE}}", GENERIC_RFC);
       html.Replace("{{SUPPLIER.ADDRESS}}", DEFAULT_ADDRESS.ToUpper());
 
-      html.Replace("{{CUSTUMER.ID}}", shipping.ShippingData.Customer.Name);
+      html.Replace("{{CUSTUMER.ID}}", shipping.ShippingData.CustomerCode);
       html.Replace("{{CUSTUMER.NAME}}", shipping.ShippingData.Customer.Name);
-      html.Replace("{{CUSTUMER.CODE}}", GENERIC_RFC);
-      html.Replace("{{CUSTOMER.CONTACT}}", $"");
-      html.Replace("{{CUSTUMER.ADDRESS}}", $"");
+      html.Replace("{{CUSTUMER.CODE}}", shipping.ShippingData.TaxID);
+      html.Replace("{{CUSTUMER.ADDRESS}}", shipping.ShippingData.CustomerAddress);
+      html.Replace("{{CUSTOMER.CONTACT}}", shipping.ShippingData.CustomerContact);
 
       html.Replace("{{DELIVERY_NO}}", shipping.ShippingData.DeliveryNumber);
-      html.Replace("{{SHIPPING_METHOD}}", "Paquetería");
-      html.Replace("{{PARCEL_SUPPLIER}}", shipping.ShippingData.ParcelSupplier.Name);
+      html.Replace("{{SHIPPING_METHOD}}", shipping.ShippingData.ShippingMethod == ShippingMethods.Paqueteria ? "Paquetería" : shipping.ShippingData.ShippingMethod.ToString());
+      html.Replace("{{PARCEL_SUPPLIER}}", shipping.ShippingData.ParcelSupplier.Name != null ? " - " + shipping.ShippingData.ParcelSupplier.Name : "");
       html.Replace("{{SHIPMENT.ORDERS}}", orderNumbers);
 
       return html;
@@ -223,6 +244,7 @@ namespace Empiria.Trade.Reporting {
 
       var options = new PdfConverterOptions {
         BaseUri = FileTemplateConfig.TemplatesStoragePath,
+        Label = true,
       };
 
       pdfConverter.Convert(html, fullpath, options);
@@ -233,8 +255,24 @@ namespace Empiria.Trade.Reporting {
       return new FileDto(FileType.Pdf, FileTemplateConfig.GeneratedFilesBaseUrl + "/shipping.labels/" + filename);
     }
 
+
+    private string GetBarcodeFileName(string contentId)
+    {
+      return $"embarque.barcode.{contentId}.{DateTime.Now.ToString("yyyy.MM.dd-HH.mm.ss")}.png";
+    }
+
+
+   private void SaveBarcode(string contentId, string filename) {
+     BarCodeBuilder.GenerarBarcode128(contentId, FileTemplateConfig.GeneratedFilesBaseUrl + "/shipping.barcode/" + filename);
+   }
+
+
+    private FileDto BarcodeToFileDto(string filename) {
+      return new FileDto(FileType.Unknown, FileTemplateConfig.GeneratedFilesBaseUrl + "/shipping.barcode/" + filename);
+    }
+
     #endregion Helpers
 
-  } // class ShippingLabelsBuilder
+    } // class ShippingLabelsBuilder
 
 } // namespace Empiria.Trade.Reporting

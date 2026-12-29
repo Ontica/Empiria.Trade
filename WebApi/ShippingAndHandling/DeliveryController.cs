@@ -77,7 +77,7 @@ namespace Empiria.Trade.WebApi.ShippingAndHandling {
     {
       var shippingUsecases = new ShippingUseCases();
 
-      var shipping = shippingUsecases.GetShippingOrder(shippingOrderUID, ShippingQueryType.Delivery);
+      ShippingDto shipping = shippingUsecases.GetShippingOrder(shippingOrderUID, ShippingQueryType.Delivery);
 
       using (var reportingService = SalesOrderReportingService.ServiceInteractor()) {
           FileDto file = reportingService.ExportShippingLabelsToPdf(shipping);
