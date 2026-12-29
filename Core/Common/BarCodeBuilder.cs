@@ -67,7 +67,7 @@ namespace Empiria.Trade.Core {
 
       barcode.CodeType = CodeTypeEnum.Code128;
       barcode.Text = codigo;
-      barcode.ShowText = true;
+      barcode.ShowText = false;
       barcode.Size = new Size(455, 100);
       barcode.BarHeight = 80;
       barcode.Name = $"test-{EmpiriaString.BuildRandomString(10).ToUpperInvariant()}";

@@ -16,6 +16,7 @@ using Empiria.Billing.SATMexicoImporter;
 using Empiria.Financial;
 using Empiria.Services;
 using Empiria.Trade.Core;
+using Org.BouncyCastle.Utilities.Encoders;
 
 namespace Empiria.Trade.Sales.UseCases {
 
@@ -41,11 +42,11 @@ namespace Empiria.Trade.Sales.UseCases {
 
       SalesOrder order = GetSalesOrder(orderUID);
 
-      XmlDocument xmlDoc = MapToBillDocument(order);
+      XmlDocument xmlDocument = MapToBillDocument(order);
 
-      xmlDoc.Save($@"E:\Xml_Test\{order.OrderNo}_cfdi_test.xml");
+      //xmlDocument.Save($@"E:\Xml_Test\{order.OrderNo}_cfdi_test.xml");
 
-      return Convert.ToBase64String(Encoding.UTF8.GetBytes(xmlDoc.OuterXml));
+      return SATBillXmlCreator.ConvertXmlDocumentToBase64(xmlDocument);
     }
 
     #endregion Public methods
@@ -196,8 +197,8 @@ namespace Empiria.Trade.Sales.UseCases {
         Serie = "A",
         Folio = "12345", // CREAR CONSECUTIVO POR EMPRESA
         Moneda = order.Currency.Code,
-        SubTotal = order.Subtotal,
-        Total = order.Total,
+        SubTotal = order.ItemsTotal,
+        Total = order.OrderTotal,
         Descuento = order.Discount,
         TipoCambio = order.Currency.Code == Currency.Default.Code ? 1 : 0,
         TipoDeComprobante = "I", // CREAR CATALOGO SAT
