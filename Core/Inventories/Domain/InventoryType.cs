@@ -29,9 +29,17 @@ namespace Empiria.Trade.Core {
       return GetStorageObjects<InventoryType>();
     }
 
-    static public InventoryType InventarioEntradasCompra => Parse(1009);
+    static public InventoryType InventarioInicial => Parse(1001);
+
+    static public InventoryType InventarioFinal => Parse(1002);
+
+    static public InventoryType InventarioCiclico => Parse(1003);
+
+    static public InventoryType InventarioObsoleto => Parse(1005);
 
     static public InventoryType InventarioSalidasPorVenta => Parse(1008);
+
+    static public InventoryType InventarioEntradasCompra => Parse(1009);
 
     #endregion Constructors and parsers
 

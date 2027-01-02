@@ -36,7 +36,7 @@ namespace Empiria.Trade.Products {
                             FixedList<InventoryStockEntry> inventoryEntries,
                             ProductEntry product) {
 
-      var stockAndLocation = inventoryEntries.Where(x => x.ProductId == product.Id && x.Location.Id != -1)
+      var stockAndLocation = inventoryEntries.Where(x => x.ProductId == product.Id)
                                                  .ToList();
 
       decimal stockByPresentation = 0;

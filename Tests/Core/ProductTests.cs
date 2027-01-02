@@ -103,7 +103,7 @@ namespace Empiria.Trade.Tests.Core {
 
       var usecase = ProductUseCases.UseCaseInteractor();
       ProductQuery query = new ProductQuery {
-        Keywords = "TG512X2-20", //TG5G516X3 TCC12X1
+        Keywords = "TG5G38X6-30", //TG5G516X3 TCC12X1
         OnStock = true
       };
 

@@ -131,7 +131,7 @@ namespace Empiria.Trade.Products.Adapters {
       //TODO VALIDAR TIPO UNIDAD E IDENTIFICAR ALMACENES
       foreach (var p in presentations) {
 
-        var stockAndLocation = productsStock.Where(x => x.ProductId == p.Id && x.Location.Id != -1)
+        var stockAndLocation = productsStock.Where(x => x.ProductId == p.Id)
                                                  .ToList();
 
         p.Stock = ProductBuilder.GetPackingSmallBagStockByInventoryUnit(productsStock, p);
