@@ -15,6 +15,7 @@ using Empiria.Trade.Core;
 
 using Empiria.StateEnums;
 using Empiria.Trade.Inventory.Adapters;
+using Empiria.Orders;
 
 namespace Empiria.Trade.Inventory {
 
@@ -29,13 +30,19 @@ namespace Empiria.Trade.Inventory {
 
     #region Public methods
 
-    static internal void EnsureIsValidToClose(FixedList<InventoryOrderItem> orderItems) {
+    static internal void EnsureIsValidToClose(FixedList<InventoryOrderItem> orderItems, 
+                                              InventoryType inventoryType) {
       
       foreach (var item in orderItems) {
 
         var entries = InventoryEntry.GetListFor(item);
 
-        var entriesQuantity = entries.Sum(x => x.InputQuantity);
+        var entriesQuantity = entries.Sum(x => x.CountingQuantity);
+
+        if (inventoryType.UID == InventoryType.InventarioEntradasCompra.UID) {
+
+          entriesQuantity = entries.Sum(x => x.InputQuantity);
+        }
 
         Assertion.Require(item.Quantity == entriesQuantity, "Faltan productos por asignar.");
       }

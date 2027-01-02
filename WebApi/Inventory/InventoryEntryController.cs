@@ -43,7 +43,7 @@ namespace Empiria.Trade.WebApi.Inventory {
 
       using (var usecases = InventoryEntryUseCases.UseCaseInteractor()) {
 
-        InventoryHolderDto inventoryOrder = usecases.CloseInventoryEntries(orderUID);
+        InventoryHolderDto inventoryOrder = usecases.UpdateInventoryEntriesStatus(orderUID);
 
         return new SingleObjectModel(this.Request, inventoryOrder);
       }

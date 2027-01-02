@@ -47,6 +47,9 @@ namespace Empiria.Trade.Inventory.UseCases {
 
       InventoryOrder order = InventoryOrder.Parse(orderUID);
 
+      var inventoryEntryUseCase = InventoryEntryUseCases.UseCaseInteractor();
+      inventoryEntryUseCase.UpdateInventoryEntriesStatus(order.UID);
+
       order.Activate();
 
       order.Close(Party.ParseWithContact(ExecutionServer.CurrentContact));
@@ -56,9 +59,6 @@ namespace Empiria.Trade.Inventory.UseCases {
 
       //TODO DEFINIR QUE HACER CON ESTA FUNCION
       //OutputInventoryEntriesVW(order);
-
-      var inventoryEntryUseCase = InventoryEntryUseCases.UseCaseInteractor();
-      inventoryEntryUseCase.CloseInventoryEntries(order.UID);
 
       return GetInventoryOrder(order.UID);
     }

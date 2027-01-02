@@ -37,7 +37,7 @@ namespace Empiria.Trade.Tests.Procurement {
 
       var usecase = InventoryOrderUseCases.UseCaseInteractor();
 
-      string orderUID = "82c39eaa-0775-4382-83e5-7642fd365118";
+      string orderUID = "0234e47b-8df5-44cd-bf98-f4f43d7cdda6";
 
       InventoryHolderDto sut = usecase.CloseInventoryOrder(orderUID);
 
@@ -48,12 +48,12 @@ namespace Empiria.Trade.Tests.Procurement {
     [Fact]
     public void CreateInventoryEntryTest() {
 
-      string orderUID = "496caf42-2cef-4757-a2b3-4b960d1331ec";
-      string orderItemUID = "9d0b8245-6ce0-493f-9766-8504db863dce";
+      string orderUID = "067a713e-7b5f-449e-b892-1ac9b94ecdd3";
+      string orderItemUID = "b4130e48-ae19-4084-899a-63daafabcaa2";
 
       InventoryEntryFields fields = new InventoryEntryFields {
-        Location = "A-001-01-03",
-        Quantity = 2
+        Location = "A-001-01-02",
+        Quantity = 10
       };
 
       var usecase = InventoryEntryUseCases.UseCaseInteractor();
@@ -88,11 +88,31 @@ namespace Empiria.Trade.Tests.Procurement {
 
       var usecase = InventoryOrderUseCases.UseCaseInteractor();
 
-      string orderUID = "76977b64-7f01-40f6-b6d5-57dc218fccca";
+      string orderUID = "bbd5b4e0-25d0-4af1-a706-537d3e9f0b93";
 
       InventoryHolderDto sut = usecase.GetInventoryOrder(orderUID);
 
       Assert.NotNull(sut);
+    }
+
+
+    [Fact]
+    public void SearchInventoryOrderTest() {
+
+      var query = new InventoryOrderQuery {
+        InventoryTypeUID = "",
+        Keywords = "INV-TTS4JZY7",
+        WarehouseUID = "",
+        Status = EntityStatus.All
+      };
+
+      using (var usecases = InventoryOrderUseCases.UseCaseInteractor()) {
+
+        InventoryOrderDataDto inventoryOrderDto = usecases.SearchInventoryOrder(query);
+
+        Assert.NotNull(inventoryOrderDto);
+      }
+
     }
 
 

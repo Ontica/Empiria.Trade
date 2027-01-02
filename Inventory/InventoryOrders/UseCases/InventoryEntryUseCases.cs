@@ -39,16 +39,16 @@ namespace Empiria.Trade.Inventory.UseCases {
 
     #region Use cases
 
-    public InventoryHolderDto CloseInventoryEntries(string orderUID) {
+    public InventoryHolderDto UpdateInventoryEntriesStatus(string orderUID) {
       Assertion.Require(orderUID, nameof(orderUID));
 
       InventoryOrder order = InventoryOrder.Parse(orderUID);
 
       FixedList<InventoryOrderItem> orderItems = order.GetItems<InventoryOrderItem>();
 
-      InventoryUtility.EnsureIsValidToClose(orderItems);
+      InventoryUtility.EnsureIsValidToClose(orderItems, order.InventoryType);
 
-      InventoryOrderData.UpdateEntriesStatusByOrder(order.Id, InventoryStatus.Activo);
+      UpdateEntriesByInventoryType(order, orderItems);
 
       var inventoryOrderUseCase = InventoryOrderUseCases.UseCaseInteractor();
 
@@ -61,7 +61,7 @@ namespace Empiria.Trade.Inventory.UseCases {
       Assertion.Require(orderUID, nameof(orderUID));
       Assertion.Require(orderItemUID, nameof(orderItemUID));
       Assertion.Require(fields, nameof(fields));
-      
+
       var order = InventoryOrder.Parse(orderUID);
       var orderItem = InventoryOrderItem.Parse(orderItemUID);
 
@@ -80,7 +80,7 @@ namespace Empiria.Trade.Inventory.UseCases {
       return inventoryOrderUseCase.GetInventoryOrder(orderUID);
     }
 
-    
+
     public InventoryHolderDto DeleteInventoryEntry(string orderUID, string itemUID, string entryUID) {
       Assertion.Require(orderUID, nameof(orderUID));
       Assertion.Require(itemUID, nameof(itemUID));
@@ -156,6 +156,36 @@ namespace Empiria.Trade.Inventory.UseCases {
         inventoryEntry.OutputEntry(price);
 
         inventoryEntry.Save();
+      }
+    }
+
+
+    private void UpdateEntriesByInventoryType(InventoryOrder order, FixedList<InventoryOrderItem> orderItems) {
+
+      if (order.InventoryType.UID == InventoryType.InventarioEntradasCompra.UID ||
+          order.InventoryType.UID == InventoryType.InventarioSalidasPorVenta.UID) {
+
+        InventoryOrderData.UpdateEntriesStatusByOrder(order.Id, InventoryStatus.Activo);
+
+      } else if (order.InventoryType.UID == InventoryType.InventarioInicial.UID) {
+
+        InventoryOrderData.UpdateEntriesAndInputQuantityStatusByOrder(order.Id, InventoryStatus.Activo);
+
+      } else {
+
+        foreach (var item in orderItems) {
+          FixedList<InventoryStockEntry> inventoryStock = InventoryBuilder.GetInventoryStockByProduct(item.Product.Id);
+
+        }
+
+        //InventarioFinal
+        //InventarioCiclico
+        //InventarioObsoleto
+
+        //TODO CHECAR EXISTENCIA Y COMPARAR DIFERENCIAS CON REGISTRO DE orderItems
+        //SI MI INVENTARIO (LECTURA FISICA) > EXISTENCIA = REGISTRO DE ENTRADA POR LA DIFERENCIA (INPUT_QUANTITY)
+        //SI MI INVENTARIO (LECTURA FISICA) < EXISTENCIA = REGISTRO DE SALIDA POR LA DIFERENCIA (OUTPUT_QUANTITY)
+
       }
     }
 

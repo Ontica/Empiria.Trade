@@ -40,7 +40,7 @@ namespace Empiria.Trade.Core {
 
 
     static public FixedList<InventoryStockEntry> GetInventoryStockByProduct(
-      int productId, string warehouseBinClauses) {
+      int productId, string warehouseBinClauses="") {
 
       return InventoryData.GetInventoryStockByProduct(productId, warehouseBinClauses);
     }

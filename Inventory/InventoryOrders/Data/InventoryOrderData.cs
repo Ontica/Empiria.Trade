@@ -153,6 +153,35 @@ namespace Empiria.Trade.Inventory.Data {
       DataWriter.Execute(dataOperation);
     }
 
+
+    internal static void UpdateEntriesAndInputQuantityStatusByOrder(int orderId, InventoryStatus status) {
+
+      string sql = $"UPDATE OMS_Inventory_Entries " +
+                   $"SET Inv_Entry_Status = '{(char) status}', " +
+                   $"Inv_Entry_Input_Qty = Inv_Entry_Counting_Qty, " +
+                   $"Inv_Entry_Input_Cost = Inv_Entry_Counting_Cost " +
+                   $"WHERE Inv_Entry_Order_Id = {orderId} AND " +
+                   $"Inv_Entry_Status != 'X'";
+
+      var dataOperation = DataOperation.Parse(sql);
+
+      DataWriter.Execute(dataOperation);
+    }
+
+
+    internal static void UpdateEntriesStatusByOrder_(int orderId, InventoryStatus status) {
+      
+      string sql = $"UPDATE OMS_Inventory_Entries " +
+                   $"SET Inv_Entry_Status = '{(char) status}' " +
+                   $"WHERE Inv_Entry_Order_Id = {orderId} AND " +
+                   $"Inv_Entry_Status != 'X'";
+
+      var dataOperation = DataOperation.Parse(sql);
+
+      DataWriter.Execute(dataOperation);
+    }
+
+
     #endregion Methods - inventory entry
 
   } // class InventoryOrderData
