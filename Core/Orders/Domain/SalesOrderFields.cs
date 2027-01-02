@@ -171,7 +171,7 @@ namespace Empiria.Trade.Core {
 
     public DateTime FromDate {
       get; set;
-    } = DateTime.Now.AddDays(-30);
+    } = DateTime.Now.AddDays(-120);
 
     public DateTime ToDate {
       get; set;

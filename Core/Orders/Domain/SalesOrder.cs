@@ -220,12 +220,12 @@ namespace Empiria.Trade.Core {
     }
 
 
-    public string ParcelSupplierUID {
+    public int ParcelSupplierID {
       get {
-        return ConditionsData.Get("parcelSupplierUID", string.Empty);
+        return ConditionsData.Get("parcelSupplierID", -1);
       }
       private set {
-        ConditionsData.SetIfValue("parcelSupplierUID", value);
+        ConditionsData.SetIfValue("parcelSupplierID", value);
       }
     }
 
@@ -398,8 +398,7 @@ namespace Empiria.Trade.Core {
 
     public void GetParcelSupplier() {
 
-      this.ParcelSupplier = ParcelSupplier.Parse(this.ParcelSupplierUID != string.Empty ?
-                                  this.ParcelSupplierUID : "Empty");
+      this.ParcelSupplier = ParcelSupplier.Parse(this.ParcelSupplierID);
     }
 
 
@@ -447,14 +446,11 @@ namespace Empiria.Trade.Core {
 
       this.ScheduledTime = ExecutionServer.DateMaxValue;
       this.PaymentConditions = fields.PaymentConditions;
-      
-      this.ShippingMethod = fields.ShippingMethod.ToString();
-      
-      this.ParcelSupplier = fields.GetParcelSupplier();
-      if (fields.ParcelSupplierUID != string.Empty) {
 
-        this.ParcelSupplierUID = fields.ParcelSupplierUID;
-      }
+      this.ShippingMethod = fields.ShippingMethod.ToString();
+
+      this.ParcelSupplierID = ParcelSupplier.Parse(fields.ParcelSupplierUID == string.Empty ?
+                                                   "Empty" : fields.ParcelSupplierUID).Id;
 
       this.ReceptionTime = ExecutionServer.DateMaxValue;
       this.PedimentoImportacion = string.Empty;

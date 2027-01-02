@@ -132,7 +132,7 @@ namespace Empiria.Trade.Sales.Adapters {
         Supplier = order.Supplier.MapToNamedEntity(),
         SalesAgent = order.SalesAgent.MapToNamedEntity(),
         ShippingMethod = EnumExtensions.GetShippingMethodEnum(order.ShippingMethod),
-        ParcelSupplier = order.ParcelSupplier.MapToNamedEntity(),
+        ParcelSupplier = ParcelSupplier.Parse(order.ParcelSupplierID).MapToNamedEntity(),//order.ParcelSupplier.MapToNamedEntity(),
         PaymentConditions = order.PaymentConditions,
         ItemsCount = order.ItemsCount,
         ItemsTotal = order.ItemsTotal,
@@ -203,7 +203,7 @@ namespace Empiria.Trade.Sales.Adapters {
     private static CustomerCreditDto MapCustomerCredit(SalesOrder order) {
 
       var dto = new CustomerCreditDto {
-        TotalDebt = GetCustomerTotalDebits(order.Customer.Id), //order.TotalDebt,
+        TotalDebt = GetCustomerTotalDebits(order.Beneficiary.Id), //order.TotalDebt,
         CreditLimit = order.Beneficiary.ExtendedData.Get<decimal>("LimiteCredito", 0), //GetCusomerCreditLimit(order.Customer.Id), //order.CreditLimit,
         CreditTransactions = GetCreditTransactions(order.Beneficiary.Id)
       };

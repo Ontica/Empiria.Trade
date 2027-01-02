@@ -222,7 +222,7 @@ namespace Empiria.Trade.Sales.UseCases {
       ValuateSalesOrder(fields);
 
       SalesOrder order = InitializeSalesOrder(fields);
-
+      
       return SalesOrderMapper.Map(order);
     }
 
@@ -315,7 +315,6 @@ namespace Empiria.Trade.Sales.UseCases {
 
         salesOrder.Close();
       }
-
     }
 
 

@@ -146,6 +146,16 @@ namespace Empiria.Trade.Core {
     }
 
 
+    public decimal ProductPriceList {
+      get {
+        return ExtData.Get<decimal>("productPriceList", 0);
+      }
+      private set {
+        ExtData.SetIfValue("productPriceList", value);
+      }
+    }
+
+
     public decimal IVA {
       get {
         return ExtData.Get<decimal>("iva", 0.16M);
@@ -212,6 +222,7 @@ namespace Empiria.Trade.Core {
       //this.DiscountPolicy = GetDiscount().ToString();
       this.ItemDiscount = fields.Discount1; //GetDiscount();
       this.AdditionalDiscount = fields.Discount2;
+      this.ProductPriceList = unitPrice;
       
       this.Shipment = 0;
       this.ItemFields = fields;
