@@ -9,9 +9,11 @@
 ************************* Copyright(c) La Vía Óntica SC, Ontica LLC and contributors. All rights reserved. **/
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Xml;
+using Empiria.Billing;
 using Empiria.Billing.SATMexicoImporter;
 using Empiria.Financial;
 using Empiria.Services;
@@ -99,12 +101,12 @@ namespace Empiria.Trade.Sales.UseCases {
       if (impuestosGenerales.TotalImpuestosTrasladados > 0) {
 
         SATBillTaxDto _traslado = new SATBillTaxDto {
-          Base = traslados.Sum(x => x.Base),
+          Base = Math.Round(traslados.Sum(x => x.Base), 2, MidpointRounding.AwayFromZero),
           Impuesto = "002", //TODO CUAL APLICA
           TipoFactor = "Tasa", //TODO CUAL APLICA
           TasaOCuota = traslados.First().TasaOCuota,
-          Importe = traslados.Sum(x=>x.Importe),
-          MetodoAplicacion = Billing.BillTaxMethod.Traslado
+          Importe = Math.Round(traslados.Sum(x => x.Importe), 2, MidpointRounding.AwayFromZero),
+          MetodoAplicacion = BillTaxMethod.Traslado
         };
         impuestos.Add(_traslado);
       }
@@ -112,12 +114,12 @@ namespace Empiria.Trade.Sales.UseCases {
       if (impuestosGenerales.TotalImpuestosRetenidos > 0) {
 
         SATBillTaxDto _retencion = new SATBillTaxDto {
-          //Base = retenciones.Sum(x => x.Base),
+          //Base = Math.Round(retenciones.Sum(x => x.Base), 2, MidpointRounding.AwayFromZero),,
           Impuesto = "002", //TODO CUAL APLICA
           //TipoFactor = "Tasa", //TODO CUAL APLICA
           //TasaOCuota = retenciones.First().TasaOCuota,
-          Importe = retenciones.Sum(x => x.Importe),
-          MetodoAplicacion = Billing.BillTaxMethod.Retencion
+          Importe = Math.Round(retenciones.Sum(x => x.Importe), 2, MidpointRounding.AwayFromZero),
+          MetodoAplicacion = BillTaxMethod.Retencion
         };
         impuestos.Add(_retencion);
       }
@@ -159,12 +161,12 @@ namespace Empiria.Trade.Sales.UseCases {
       List<SATBillTaxDto> taxes = new List<SATBillTaxDto>();
 
       SATBillTaxDto tax = new SATBillTaxDto {
-        MetodoAplicacion = Billing.BillTaxMethod.Traslado,
+        MetodoAplicacion = BillTaxMethod.Traslado,
         Base = item.ItemSubtotal, // base = subtotal - descuento
         Impuesto = "002",
         TipoFactor = "Tasa",
         TasaOCuota = item.IVA,
-        Importe = item.TaxesIVA //importe = base / tasaOCuota
+        Importe = Math.Round(item.TaxesIVA, 2, MidpointRounding.AwayFromZero) //importe = base / tasaOCuota
       };
       taxes.Add(tax);
 
@@ -174,8 +176,8 @@ namespace Empiria.Trade.Sales.UseCases {
     private SATBillOrganizationDto MapToEmisorData(SalesOrder order) {
 
       return new SATBillOrganizationDto {
-        RFC = order.Provider.Code,
-        Nombre = order.Provider.Name,
+        RFC = "EKU9003173C9",//order.Provider.Code,
+        Nombre = "ESCUELA KEMPER URGATE",//order.Provider.Name,
         RegimenFiscal = "601", // CREAR CATALOGO SAT
       };
     }
@@ -185,31 +187,40 @@ namespace Empiria.Trade.Sales.UseCases {
       return new SATBillOrganizationDto {
         RFC = order.Beneficiary.Code,
         Nombre = order.Beneficiary.Name,
-        RegimenFiscal = "601", // CREAR CATALOGO SAT
-        DomicilioFiscal = "C.P.",
+        RegimenFiscal = "626", // CREAR CATALOGO SAT
+        DomicilioFiscal = "95281", //C.P.
         UsoCFDI = "G01" // CREAR CATALOGO SAT
       };
     }
 
     private SATBillGeneralDataDto MapToGeneralData(SalesOrder order) {
 
+      string fechaFormato = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
+
+      DateTime fecha = DateTime.ParseExact(
+          fechaFormato,
+          "yyyy-MM-ddTHH:mm:ss",
+          CultureInfo.InvariantCulture
+      );
+
       return new SATBillGeneralDataDto {
         Serie = "A",
         Folio = "12345", // CREAR CONSECUTIVO POR EMPRESA
-        Moneda = order.Currency.Code,
+        Fecha = fecha,
+        Moneda = order.Currency.ISOCode,
         SubTotal = order.ItemsTotal,
         Total = order.OrderTotal,
         Descuento = order.Discount,
         TipoCambio = order.Currency.Code == Currency.Default.Code ? 1 : 0,
         TipoDeComprobante = "I", // CREAR CATALOGO SAT
-        FormaPago = "99", // CREAR CATALOGO SAT
-        MetodoPago = "PPD", // CREAR CATALOGO SAT
-        CondicionesPago = "", // INGRESOS O EGRESOS, PUEDE NO APLICAR
+        FormaPago = "03", // CREAR CATALOGO SAT
+        MetodoPago = "PUE", // CREAR CATALOGO SAT
+        CondicionesPago = "45", // INGRESOS O EGRESOS, PUEDE NO APLICAR
         LugarExpedicion = "20326", //CP DE QUIEN EMITE order.Provider.Identificators
         Exportacion = "01", //CREAR CATALOGO SAT
-        NoCertificado = "00001000000704351005", // SE OBTIENE CON .CER Y .KEY
-        Certificado = "MIIGOTCCBCGgAwIBAgIUMDAwMDEwMDAwMDA3MDQzNTEwMDUwDQYJKoZIhvcNAQELBQAwggGVMTUwMwY", // SE OBTIENE CON .CER Y .KEY
-        Sello = ""
+        NoCertificado = "", // SE OBTIENE CON .CER Y .KEY
+        Certificado = "", // SE OBTIENE CON .CER Y .KEY
+        Sello = "" // SE OBTIENE CON .CER Y .KEY
       };
     }
 
